@@ -5,13 +5,14 @@ namespace App\Livewire;
 use App\Enums\InstitutionType;
 use App\Models\District;
 use App\Models\Institution;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class InstitutionTable extends Component
 {
-    use WithPagination;
+    use AuthorizesRequests, WithPagination;
 
     #[Url(as: 'q')]
     public string $search = '';
@@ -25,6 +26,11 @@ class InstitutionTable extends Component
     #[Url]
     public bool $inactive = false;
 
+    public function mount(): void
+    {
+        $this->authorize('viewAny', Institution::class);
+    }
+
     public function updated(): void
     {
         $this->resetPage();
@@ -32,6 +38,9 @@ class InstitutionTable extends Component
 
     public function render()
     {
+        $this->authorize('viewAny', Institution::class);
+        $this->sanitizeFilters();
+
         $institutions = Institution::query()
             ->with('district')
             ->search($this->search)
@@ -47,5 +56,17 @@ class InstitutionTable extends Component
             'types' => InstitutionType::options(),
             'districts' => District::orderBy('name')->pluck('name', 'id'),
         ]);
+    }
+
+    /** Filters come from the URL: drop anything that is not a valid value. */
+    private function sanitizeFilters(): void
+    {
+        $this->search = mb_substr(trim($this->search), 0, 100);
+        if (! InstitutionType::tryFrom($this->type)) {
+            $this->type = '';
+        }
+        if ($this->district !== 'none' && ! ctype_digit($this->district)) {
+            $this->district = '';
+        }
     }
 }

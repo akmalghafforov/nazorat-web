@@ -8,6 +8,7 @@ use App\Models\Institution;
 use App\Models\Operation;
 use App\Models\Report;
 use App\Models\User;
+use App\Support\Qty;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -21,22 +22,21 @@ class JournalService
      * Record one operation. Stock can never go below zero on any date.
      *
      * @param  array<string, mixed>  $data  validated input
+     * @param  array{path: string, name: string}|null  $attachment  stored prescription copy
      */
-    public function record(Institution $institution, array $data, User $by): Operation
+    public function record(Institution $institution, array $data, User $by, ?array $attachment = null): Operation
     {
-        return DB::transaction(function () use ($institution, $data, $by) {
+        return DB::transaction(function () use ($institution, $data, $by, $attachment) {
             // Serialise writes per institution so two clerks cannot overdraw the same stock.
             DB::statement('SELECT pg_advisory_xact_lock(?)', [$institution->id]);
 
             $type = OperationType::from($data['type']);
-            $data['institution_id'] = $institution->id;
-            $data['created_by'] = $by->id;
-            $data['item_key'] = Operation::itemKey($data['substance_id'] ?? null, $data['substance_name'], $data['dosage_form'], $data['category']);
+            $itemKey = Operation::itemKey($data['substance_id'] ?? null, $data['substance_name'], $data['dosage_form'], $data['category']);
 
             if ($type === OperationType::OpeningBalance) {
                 $date = CarbonImmutable::parse($data['operation_date']);
                 $exists = Operation::active()->where('institution_id', $institution->id)
-                    ->where('item_key', $data['item_key'])
+                    ->where('item_key', $itemKey)
                     ->whereYear('operation_date', $date->year)
                     ->exists();
                 if ($exists) {
@@ -45,10 +45,19 @@ class JournalService
             }
 
             if ($type->sign() < 0) {
-                $this->assertStockSuffices($institution, $data['item_key'], $data['operation_date'], (float) $data['quantity']);
+                $this->assertStockSuffices($institution, $itemKey, $data['operation_date'], (float) $data['quantity']);
             }
 
-            return Operation::create($data);
+            $operation = new Operation($data);
+            $operation->forceFill([
+                'institution_id' => $institution->id,
+                'created_by' => $by->id,
+                'item_key' => $itemKey,
+                'attachment_path' => $attachment['path'] ?? null,
+                'attachment_name' => $attachment['name'] ?? null,
+            ])->save();
+
+            return $operation;
         });
     }
 
@@ -62,7 +71,7 @@ class JournalService
                 $this->assertStockSuffices($operation->institution, $operation->item_key, $operation->operation_date->toDateString(), (float) $operation->quantity, asRemoval: $operation->id);
             }
 
-            $operation->update(['cancelled_at' => now(), 'cancelled_by' => $by->id, 'cancel_reason' => $reason]);
+            $operation->forceFill(['cancelled_at' => now(), 'cancelled_by' => $by->id, 'cancel_reason' => $reason])->save();
         });
     }
 
@@ -72,7 +81,6 @@ class JournalService
      */
     private function assertStockSuffices(Institution $institution, string $itemKey, string $date, float $quantity, ?int $asRemoval = null): void
     {
-        $milli = fn ($v) => (int) round((float) $v * 1000);
         $ops = Operation::active()
             ->where('institution_id', $institution->id)
             ->where('item_key', $itemKey)
@@ -83,14 +91,14 @@ class JournalService
         $balance = 0;
         $before = $ops->filter(fn ($o) => $o->operation_date->toDateString() <= $date);
         foreach ($before as $o) {
-            $balance += $o->type->sign() * $milli($o->quantity);
+            $balance += $o->type->sign() * Qty::scaled($o->quantity);
         }
         if (! $asRemoval) {
-            $balance -= $milli($quantity);
+            $balance -= Qty::scaled($quantity);
         }
         $min = $balance;
         foreach ($ops->filter(fn ($o) => $o->operation_date->toDateString() > $date) as $o) {
-            $balance += $o->type->sign() * $milli($o->quantity);
+            $balance += $o->type->sign() * Qty::scaled($o->quantity);
             $min = min($min, $balance);
         }
 
@@ -166,7 +174,7 @@ class JournalService
         foreach ($ops->groupBy('item_key') as $itemOps) {
             $opening = $received = $used = 0;
             foreach ($itemOps as $o) {
-                $q = (int) round((float) $o->quantity * 1000);
+                $q = Qty::scaled($o->quantity);
                 $inPeriod = $o->operation_date->gte($from);
                 if (! $inPeriod || $o->type === OperationType::OpeningBalance) {
                     $opening += $o->type->sign() * $q;
@@ -180,9 +188,9 @@ class JournalService
                 continue;
             }
             $rows[] = $this->item($itemOps->first()) + [
-                'opening_qty' => $opening / 1000,
-                'received_qty' => $received / 1000,
-                'used_qty' => $used / 1000,
+                'opening_qty' => Qty::unscaled($opening),
+                'received_qty' => Qty::unscaled($received),
+                'used_qty' => Qty::unscaled($used),
             ];
         }
 
@@ -204,8 +212,6 @@ class JournalService
 
     private function sum(Collection $ops, string $field, int $decimals = 3): float
     {
-        $f = 10 ** $decimals;
-
-        return $ops->sum(fn ($o) => (int) round((float) $o->{$field} * $f)) / $f;
+        return Qty::unscaled($ops->sum(fn ($o) => Qty::scaled($o->{$field}, $decimals)), $decimals);
     }
 }

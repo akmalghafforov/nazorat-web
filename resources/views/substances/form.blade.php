@@ -25,7 +25,7 @@
 
     @if ($substance->exists)
         @can('delete', $substance)
-            <form method="POST" action="{{ route('substances.destroy', $substance) }}" class="mt-8" onsubmit="return confirm(@js(__('Delete this substance?')))">
+            <form method="POST" action="{{ route('substances.destroy', $substance) }}" class="mt-8" data-confirm="{{ __('Delete this substance?') }}">
                 @csrf @method('DELETE')
                 <x-button variant="danger">{{ __('Delete') }}</x-button>
             </form>

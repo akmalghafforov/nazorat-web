@@ -1,7 +1,7 @@
 <x-layouts.app :title="$report->title()">
     <x-page-header :title="$report->title()">
         @if (App\Models\Operation::where('institution_id', $report->institution_id)->exists())
-            <form method="POST" action="{{ route('reports.fill', $report) }}" onsubmit="return confirm(@js(__('Replace all rows with totals from the operations journal?')))">
+            <form method="POST" action="{{ route('reports.fill', $report) }}" data-confirm="{{ __('Replace all rows with totals from the operations journal?') }}">
                 @csrf
                 <x-button variant="secondary">{{ __('Fill from journal') }}</x-button>
             </form>

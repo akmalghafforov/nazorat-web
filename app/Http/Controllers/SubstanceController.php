@@ -3,10 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\SubstanceCategory;
+use App\Http\Requests\SubstanceRequest;
 use App\Models\Substance;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class SubstanceController extends Controller
@@ -28,11 +27,9 @@ class SubstanceController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(SubstanceRequest $request): RedirectResponse
     {
-        $this->authorize('create', Substance::class);
-
-        Substance::create($this->validated($request));
+        Substance::create($request->substanceData());
 
         return redirect()->route('substances.index')->with('status', __('Saved.'));
     }
@@ -47,11 +44,9 @@ class SubstanceController extends Controller
         ]);
     }
 
-    public function update(Request $request, Substance $substance): RedirectResponse
+    public function update(SubstanceRequest $request, Substance $substance): RedirectResponse
     {
-        $this->authorize('update', $substance);
-
-        $substance->update($this->validated($request, $substance));
+        $substance->update($request->substanceData());
 
         return redirect()->route('substances.index')->with('status', __('Saved.'));
     }
@@ -63,25 +58,5 @@ class SubstanceController extends Controller
         $substance->delete();
 
         return redirect()->route('substances.index')->with('status', __('Deleted.'));
-    }
-
-    private function validated(Request $request, ?Substance $substance = null): array
-    {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255',
-                Rule::unique('substances')->ignore($substance)
-                    ->where('dosage_form', $request->input('dosage_form'))
-                    ->where('strength', $request->input('strength'))],
-            'inn' => ['nullable', 'string', 'max:255'],
-            'category' => ['required', Rule::enum(SubstanceCategory::class)],
-            'dosage_form' => ['required', 'string', 'max:255'],
-            'strength' => ['nullable', 'string', 'max:255'],
-            'unit' => ['required', 'string', 'max:32'],
-            'pure_per_unit' => ['nullable', 'numeric', 'min:0'],
-            'pure_unit' => ['nullable', 'required_with:pure_per_unit', 'string', 'max:16'],
-        ]);
-        $data['is_active'] = $request->boolean('is_active');
-
-        return $data;
     }
 }

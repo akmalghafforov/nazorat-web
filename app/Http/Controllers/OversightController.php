@@ -22,11 +22,11 @@ class OversightController extends Controller
         abort_unless($request->user()->isSupervisor(), 403);
         $f = $this->filters($request);
 
-        $tracker = $this->summaries->tracker($f['year'], $f['period'], $f['type'], $f['district']);
+        $all = $this->summaries->tracker($f['year'], $f['period'], $f['type'], $f['district']);
         $tracker = match ($request->query('show')) {
-            'missing' => $tracker->filter(fn ($row) => ! in_array($row['reports']['usage']?->status, [ReportStatus::Submitted, ReportStatus::Accepted], true)),
-            'pending' => $tracker->filter(fn ($row) => collect($row['reports'])->contains(fn ($r) => $r?->status === ReportStatus::Submitted)),
-            default => $tracker,
+            'missing' => $all->filter(fn ($row) => ! in_array($row['reports']['usage']?->status, [ReportStatus::Submitted, ReportStatus::Accepted], true)),
+            'pending' => $all->filter(fn ($row) => collect($row['reports'])->contains(fn ($r) => $r?->status === ReportStatus::Submitted)),
+            default => $all,
         };
 
         if ($request->query('export') === 'xlsx') {
@@ -35,7 +35,7 @@ class OversightController extends Controller
 
         return view('oversight.tracker', $f + [
             'rows' => $tracker,
-            'totals' => $this->summaries->trackerTotals($this->summaries->tracker($f['year'], $f['period'], $f['type'], $f['district'])),
+            'totals' => $this->summaries->trackerTotals($all),
             'show' => $request->query('show'),
         ] + $this->options());
     }
@@ -72,7 +72,7 @@ class OversightController extends Controller
             'year' => ['nullable', 'integer', 'between:2020,2100'],
             'period' => ['nullable', Rule::enum(ReportPeriod::class)],
             'type' => ['nullable', Rule::enum(InstitutionType::class)],
-            'district' => ['nullable', 'integer'],
+            'district' => ['nullable', 'integer', 'min:1', 'max:2147483647'],
         ]);
 
         return [

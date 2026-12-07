@@ -46,6 +46,12 @@ class Backup extends Command
             return self::FAILURE;
         }
 
+        foreach (["nazorat-db-{$stamp}.dump", "nazorat-files-{$stamp}.tar.gz"] as $name) {
+            if (! $this->secure($dir.'/'.$name)) {
+                return self::FAILURE;
+            }
+        }
+
         $keep = (int) config('nazorat.backup.keep_days');
         foreach (File::files($dir) as $file) {
             if (str_starts_with($file->getFilename(), 'nazorat-') && $file->getMTime() < now()->subDays($keep)->getTimestamp()) {
@@ -56,5 +62,35 @@ class Backup extends Command
         $this->info("Backup written to {$dir} ({$stamp}).");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Make a backup file readable by its owner only and, when an age recipient is configured,
+     * replace it with an encrypted copy (the private key is kept off the server).
+     */
+    private function secure(string $path): bool
+    {
+        if (! is_file($path)) {
+            return true;
+        }
+        chmod($path, 0600);
+
+        $recipient = config('nazorat.backup.age_recipient');
+        if (blank($recipient)) {
+            return true;
+        }
+
+        $age = new Process(['age', '--encrypt', '--recipient', $recipient, '--output', $path.'.age', $path], null, null, null, 3600);
+        $age->run();
+        if (! $age->isSuccessful()) {
+            File::delete($path.'.age');
+            $this->error('Encryption failed: '.$age->getErrorOutput());
+
+            return false;
+        }
+        chmod($path.'.age', 0600);
+        File::delete($path);
+
+        return true;
     }
 }

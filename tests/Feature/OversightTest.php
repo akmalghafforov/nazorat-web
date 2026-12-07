@@ -19,7 +19,7 @@ class OversightTest extends NazoratTestCase
         $user = $this->userWithRole(Role::InstitutionHead, $institution);
         $report = $service->create($institution, ReportForm::Usage, $year, ReportPeriod::Year, $user);
         $service->saveRows($report, $rows);
-        $report->update(['status' => $status, 'submitted_by' => $user->id, 'submitted_at' => now()]);
+        $report->forceFill(['status' => $status, 'submitted_by' => $user->id, 'submitted_at' => now()])->save();
 
         return $report;
     }
@@ -66,7 +66,7 @@ class OversightTest extends NazoratTestCase
 
         $this->actingAs($head)->post("/reports/{$report->id}/accept")->assertForbidden();
 
-        $report->update(['status' => ReportStatus::Draft]);
+        $report->forceFill(['status' => ReportStatus::Draft])->save();
         $this->actingAs($this->userWithRole(Role::Inspector))->post("/reports/{$report->id}/accept")->assertForbidden();
     }
 

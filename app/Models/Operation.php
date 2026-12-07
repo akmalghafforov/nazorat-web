@@ -14,11 +14,13 @@ class Operation extends Model
 {
     use LogsActivity;
 
+    /**
+     * Ownership, attachment and cancellation columns are not fillable: JournalService sets them with forceFill().
+     */
     protected $fillable = [
-        'institution_id', 'operation_date', 'type', 'substance_id', 'item_key', 'category', 'substance_name',
+        'operation_date', 'type', 'substance_id', 'category', 'substance_name',
         'dosage_form', 'unit', 'quantity', 'pure_amount', 'pure_unit', 'counterparty', 'patient_code',
-        'prescription_no', 'prescriber', 'reason', 'country', 'attachment_path', 'attachment_name', 'note',
-        'created_by', 'cancelled_at', 'cancelled_by', 'cancel_reason',
+        'prescription_no', 'prescriber', 'reason', 'country', 'note',
     ];
 
     protected function casts(): array

@@ -48,6 +48,24 @@ class User extends Authenticatable
         return $this->belongsTo(Institution::class);
     }
 
+    /** The user's institution if it still exists and is active; staff of other institutions may only read. */
+    public function activeInstitution(): ?Institution
+    {
+        $institution = $this->institution;
+
+        return $institution?->is_active ? $institution : null;
+    }
+
+    /** Institution staff who may write data for their (active) institution. */
+    public function canWriteForInstitution(?int $institutionId = null): bool
+    {
+        $institution = $this->activeInstitution();
+
+        return $institution !== null
+            && ($institutionId === null || $institution->id === $institutionId)
+            && (bool) $this->primaryRole()?->isInstitutionRole();
+    }
+
     public function primaryRole(): ?Role
     {
         $name = $this->getRoleNames()->first();

@@ -51,7 +51,7 @@
 
     @if ($institution->exists)
         @can('delete', $institution)
-            <form method="POST" action="{{ route('institutions.destroy', $institution) }}" class="mt-8" onsubmit="return confirm(@js(__('Delete this institution?')))">
+            <form method="POST" action="{{ route('institutions.destroy', $institution) }}" class="mt-8" data-confirm="{{ __('Delete this institution?') }}">
                 @csrf @method('DELETE')
                 <x-button variant="danger">{{ __('Delete') }}</x-button>
             </form>

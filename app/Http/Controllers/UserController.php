@@ -3,12 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Role;
+use App\Http\Requests\UserRequest;
 use App\Models\Institution;
 use App\Models\User;
+use App\Services\UserSessions;
+use App\Support\Like;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -18,8 +19,8 @@ class UserController extends Controller
         $this->authorize('viewAny', User::class);
 
         $users = User::with(['roles', 'institution'])
-            ->when($request->query('q'), fn ($q, $term) => $q->where(
-                fn ($w) => $w->where('name', 'ilike', "%{$term}%")->orWhere('email', 'ilike', "%{$term}%")
+            ->when(mb_substr($request->string('q')->trim()->value(), 0, 100), fn ($q, $term) => $q->where(
+                fn ($w) => $w->where('name', 'ilike', Like::contains($term))->orWhere('email', 'ilike', Like::contains($term))
             ))
             ->orderBy('name')
             ->paginate(25)
@@ -35,13 +36,10 @@ class UserController extends Controller
         return view('users.form', $this->formData(new User(['is_active' => true])));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(UserRequest $request): RedirectResponse
     {
-        $this->authorize('create', User::class);
-
-        [$data, $role] = $this->validated($request);
-        $user = User::create($data);
-        $user->syncRoles([$role]);
+        $user = User::create($request->userData());
+        $user->syncRoles([$request->role()->value]);
 
         return redirect()->route('users.index')->with('status', __('Saved.'));
     }
@@ -53,14 +51,10 @@ class UserController extends Controller
         return view('users.form', $this->formData($user));
     }
 
-    public function update(Request $request, User $user): RedirectResponse
+    public function update(UserRequest $request, User $user, UserSessions $sessions): RedirectResponse
     {
-        $this->authorize('update', $user);
-
-        [$data, $role] = $this->validated($request, $user);
-        if (blank($data['password'] ?? null)) {
-            unset($data['password']);
-        }
+        $data = $request->userData();
+        $role = $request->role()->value;
         if ($user->is($request->user())) {
             // Never let an administrator lock themselves out.
             $data['is_active'] = true;
@@ -69,32 +63,12 @@ class UserController extends Controller
         $user->update($data);
         $user->syncRoles([$role]);
 
-        return redirect()->route('users.index')->with('status', __('Saved.'));
-    }
-
-    private function validated(Request $request, ?User $user = null): array
-    {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'position' => ['nullable', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:64'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user)],
-            'role' => ['required', Rule::enum(Role::class)],
-            'institution_id' => [
-                Rule::requiredIf(fn () => Role::tryFrom((string) $request->input('role'))?->isInstitutionRole()),
-                'nullable', 'exists:institutions,id',
-            ],
-            'password' => [$user ? 'nullable' : 'required', 'confirmed', Password::min(12)->letters()->numbers()],
-        ]);
-
-        $role = $data['role'];
-        unset($data['role']);
-        if (! Role::from($role)->isInstitutionRole()) {
-            $data['institution_id'] = null;
+        // A password reset or deactivation signs the user out everywhere else.
+        if (isset($data['password']) || ! $user->is_active) {
+            $sessions->endAll($user, $user->is($request->user()) ? $request->session()->getId() : null);
         }
-        $data['is_active'] = $request->boolean('is_active');
 
-        return [$data, $role];
+        return redirect()->route('users.index')->with('status', __('Saved.'));
     }
 
     private function formData(User $user): array

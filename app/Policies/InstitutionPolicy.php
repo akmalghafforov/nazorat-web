@@ -27,7 +27,7 @@ class InstitutionPolicy
     public function update(User $user, Institution $institution): bool
     {
         return $user->isSupervisor()
-            || ($user->institution_id === $institution->id && $user->hasRole(Role::InstitutionHead->value));
+            || ($user->activeInstitution()?->id === $institution->id && $user->hasRole(Role::InstitutionHead->value));
     }
 
     public function delete(User $user, Institution $institution): bool

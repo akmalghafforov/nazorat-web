@@ -4,9 +4,13 @@ namespace App\Providers;
 
 use App\Models\Operation;
 use App\Models\Report;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -30,6 +34,14 @@ class AppServiceProvider extends ServiceProvider
 
             return $user->isSuperAdmin() ? true : null;
         });
+
+        // Login attempts per client IP (the per-account limits live in LoginController).
+        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(20)->by('login-ip|'.$request->ip()));
+
+        // Non-numeric ids are a 404, not a database error.
+        foreach (['report', 'institution', 'substance', 'user', 'operation'] as $parameter) {
+            Route::pattern($parameter, '[0-9]+');
+        }
 
         Paginator::useTailwind();
     }

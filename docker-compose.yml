@@ -23,6 +23,8 @@ services:
     environment:
       DB_HOST: db
       BACKUP_PATH: /var/backups/nazorat
+      # Requests arrive from the nginx container: trust the Docker subnet plus your TLS proxy.
+      TRUSTED_PROXIES: "${DOCKER_SUBNET:-172.31.250.0/24},${TRUSTED_PROXIES:-127.0.0.1}"
     volumes:
       - storage:/var/www/html/storage/app
       - backups:/var/backups/nazorat
@@ -55,6 +57,13 @@ services:
       - public:/var/www/html/public:ro
     depends_on:
       - app
+
+networks:
+  default:
+    ipam:
+      config:
+        # Fixed so the app can trust the nginx container's address (see TRUSTED_PROXIES above).
+        - subnet: ${DOCKER_SUBNET:-172.31.250.0/24}
 
 volumes:
   db-data:
