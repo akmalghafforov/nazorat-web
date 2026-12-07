@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\ReportStatus;
 use App\Enums\Role;
 use App\Models\Report;
 use App\Models\User;
@@ -41,6 +42,18 @@ class ReportPolicy
 
         return $user->isSupervisor()
             || ($this->ownInstitution($user, $report) && $user->hasRole(Role::InstitutionHead->value));
+    }
+
+    /** Inspectors accept a submitted report or return it for correction. */
+    public function review(User $user, Report $report): bool
+    {
+        return $user->isSupervisor() && $report->status === ReportStatus::Submitted;
+    }
+
+    /** An accepted report can be reopened by a supervisor if an error is found later. */
+    public function reopen(User $user, Report $report): bool
+    {
+        return $user->isSupervisor() && $report->status === ReportStatus::Accepted;
     }
 
     public function delete(User $user, Report $report): bool

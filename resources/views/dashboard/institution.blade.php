@@ -15,6 +15,23 @@
                 <p class="text-sm text-amber-900">{{ __('Some requisites printed on report forms are missing. Ask your institution head or the supervision service to fill them in.') }}</p>
             </x-card>
         @endif
+        @foreach ($returned as $report)
+            <a href="{{ route('reports.edit', $report) }}" class="mt-4 block rounded-lg border border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-900 hover:bg-amber-100">
+                <span class="font-medium">{{ __('Returned for correction') }}:</span> {{ $report->title() }}
+                @if ($report->review_comment)<div class="mt-1 text-amber-800">{{ $report->review_comment }}</div>@endif
+            </a>
+        @endforeach
+        @if ($recent->isNotEmpty())
+            <x-card class="mt-4">
+                <h2 class="mb-3 font-semibold">{{ __('Reports') }}</h2>
+                @foreach ($recent as $report)
+                    <div class="flex justify-between gap-4 border-t border-slate-100 py-2 text-sm first:border-0">
+                        <a href="{{ route('reports.show', $report) }}" class="text-sky-700 hover:underline">{{ $report->title() }}</a>
+                        <span class="rounded-full px-2 py-0.5 text-xs font-medium {{ $report->status->badgeClasses() }}">{{ $report->status->label() }}</span>
+                    </div>
+                @endforeach
+            </x-card>
+        @endif
     @else
         <x-card><p class="text-sm text-slate-600">{{ __('Your account is not linked to an institution yet. Contact the supervision service.') }}</p></x-card>
     @endif

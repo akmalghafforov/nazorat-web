@@ -25,6 +25,10 @@
                     $links[] = ['institutions.show', __('My institution'), 'institutions.*', $u->institution_id];
                 }
                 $links[] = ['reports.index', __('Reports'), 'reports.*'];
+                if ($u->isSupervisor()) {
+                    $links[] = ['tracker', __('Submission tracker'), 'tracker'];
+                    $links[] = ['summary', __('Regional summary'), 'summary'];
+                }
                 $links[] = ['substances.index', __('Substance catalogue'), 'substances.*'];
                 if ($u->isSuperAdmin()) {
                     $links[] = ['users.index', __('Users'), 'users.*'];

@@ -4,8 +4,10 @@ use App\Http\Controllers\AuditController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InstitutionController;
+use App\Http\Controllers\OversightController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ReportReviewController;
 use App\Http\Controllers\SubstanceController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +34,13 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::resource('reports', ReportController::class)->except('update');
     Route::get('/reports/{report}/print', [ReportController::class, 'print'])->name('reports.print');
     Route::get('/reports/{report}/pdf', [ReportController::class, 'pdf'])->name('reports.pdf');
+    Route::get('/reports/{report}/xlsx', [ReportController::class, 'xlsx'])->name('reports.xlsx');
+    Route::post('/reports/{report}/accept', [ReportReviewController::class, 'accept'])->name('reports.accept');
+    Route::post('/reports/{report}/return', [ReportReviewController::class, 'return'])->name('reports.return');
+    Route::post('/reports/{report}/reopen', [ReportReviewController::class, 'reopen'])->name('reports.reopen');
+
+    Route::get('/tracker', [OversightController::class, 'tracker'])->name('tracker');
+    Route::get('/summary', [OversightController::class, 'summary'])->name('summary');
 
     Route::get('/audit', AuditController::class)->name('audit');
 });

@@ -1,6 +1,12 @@
 <x-layouts.app :title="__('Overview')">
     <x-page-header :title="__('Overview')" />
 
+    @if ($pendingReview)
+        <a href="{{ route('reports.index', ['status' => 'submitted']) }}" class="mb-4 block rounded-lg border border-sky-200 bg-sky-50 px-5 py-3 text-sm text-sky-900 hover:bg-sky-100">
+            {{ __(':count reports are waiting for review.', ['count' => $pendingReview]) }}
+        </a>
+    @endif
+
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <x-card>
             <div class="text-sm text-slate-500">{{ __('Active institutions') }}</div>

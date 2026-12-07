@@ -7,6 +7,7 @@ use App\Enums\ReportPeriod;
 use App\Enums\ReportStatus;
 use App\Models\Institution;
 use App\Models\Report;
+use App\Services\ExcelExporter;
 use App\Services\ReportService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
@@ -144,6 +145,13 @@ class ReportController extends Controller
         $name = sprintf('nazorat-%s-%d-%dm-%d.pdf', $report->form->value, $report->year, $report->period_months->value, $report->institution_id);
 
         return $pdf->download($name);
+    }
+
+    public function xlsx(Report $report, ExcelExporter $excel)
+    {
+        $this->authorize('view', $report);
+
+        return $excel->report($report->load('rows'));
     }
 
     /** @return array<int, int> */

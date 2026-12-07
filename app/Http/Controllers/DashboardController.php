@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\InstitutionType;
+use App\Enums\ReportStatus;
 use App\Models\Institution;
 use App\Models\Report;
 use App\Models\Substance;
@@ -16,7 +17,11 @@ class DashboardController extends Controller
         $user = $request->user();
 
         if (! $user->isSupervisor()) {
-            return view('dashboard.institution', ['institution' => $user->institution]);
+            return view('dashboard.institution', [
+                'institution' => $user->institution,
+                'returned' => Report::where('institution_id', $user->institution_id)->where('status', ReportStatus::Returned)->get(),
+                'recent' => Report::where('institution_id', $user->institution_id)->latest('updated_at')->limit(8)->get(),
+            ]);
         }
 
         $byType = Institution::query()
@@ -32,6 +37,7 @@ class DashboardController extends Controller
             'total' => $byType->sum(),
             'substances' => Substance::where('is_active', true)->count(),
             'missingLicense' => Institution::where('is_active', true)->whereNull('license_number')->count(),
+            'pendingReview' => Report::where('status', ReportStatus::Submitted)->count(),
             'recentReports' => Report::whereNotNull('submitted_at')->latest('submitted_at')->limit(10)->get(),
             'expiring' => Institution::where('is_active', true)
                 ->whereNotNull('license_to')

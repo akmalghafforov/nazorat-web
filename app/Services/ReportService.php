@@ -135,4 +135,30 @@ class ReportService
             'submitted_at' => now(),
         ]);
     }
+
+    public function accept(Report $report, User $by, ?string $comment = null): void
+    {
+        $report->update([
+            'status' => ReportStatus::Accepted,
+            'reviewed_by' => $by->id,
+            'reviewed_at' => now(),
+            'review_comment' => $comment,
+        ]);
+    }
+
+    public function returnForCorrection(Report $report, User $by, string $comment): void
+    {
+        $report->update([
+            'status' => ReportStatus::Returned,
+            'reviewed_by' => $by->id,
+            'reviewed_at' => now(),
+            'review_comment' => $comment,
+        ]);
+    }
+
+    /** Re-open an accepted report: it goes back to the institution for correction. */
+    public function reopen(Report $report, User $by, string $comment): void
+    {
+        $this->returnForCorrection($report, $by, $comment);
+    }
 }
