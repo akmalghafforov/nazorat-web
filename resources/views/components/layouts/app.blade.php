@@ -24,6 +24,8 @@
                 } elseif ($u->institution_id) {
                     $links[] = ['institutions.show', __('My institution'), 'institutions.*', $u->institution_id];
                 }
+                $links[] = ['journal.index', __('Operations journal'), 'journal.*'];
+                $links[] = ['stock', __('Stock'), 'stock'];
                 $links[] = ['reports.index', __('Reports'), 'reports.*'];
                 if ($u->isSupervisor()) {
                     $links[] = ['tracker', __('Submission tracker'), 'tracker'];
@@ -56,6 +58,7 @@
             <div class="hidden text-sm text-slate-500 md:block">{{ __('State Health and Social Protection Supervision Service · Sughd region') }}</div>
             <div class="flex items-center gap-3 text-sm">
                 @include('partials.locale-switch')
+                <a href="{{ route('help') }}" class="text-slate-600 hover:text-slate-900">{{ __('Help') }}</a>
                 <a href="{{ route('profile.edit') }}" class="text-slate-600 hover:text-slate-900">{{ __('Profile') }}</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
@@ -70,7 +73,7 @@
         </nav>
 
         <main class="mx-auto w-full max-w-7xl flex-1 px-6 py-6">
-            @if (session('status'))
+            @if (session('status') && ! request()->routeIs('reports.edit'))
                 <div class="mb-4 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-800">{{ session('status') }}</div>
             @endif
             {{ $slot }}

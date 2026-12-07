@@ -9,6 +9,7 @@ use App\Enums\Role;
 use App\Models\Institution;
 use App\Models\Report;
 use App\Services\ReportService;
+use App\Services\SummaryService;
 
 class OversightTest extends NazoratTestCase
 {
@@ -104,13 +105,13 @@ class OversightTest extends NazoratTestCase
         $this->submittedUsage($this->institution(['name' => 'C']), [$this->row('Морфин', 100, 0, 0)]); // submitted only
         $inspector = $this->userWithRole(Role::Inspector);
 
-        $summary = app(\App\Services\SummaryService::class)->summary(2026, ReportPeriod::Year, ReportForm::Usage, ['accepted']);
+        $summary = app(SummaryService::class)->summary(2026, ReportPeriod::Year, ReportForm::Usage, ['accepted']);
         $row = $summary['narcotic']->first();
         $this->assertSame(2, (int) $row->institutions);
         $this->assertEquals(11, (float) $row->opening_qty);
         $this->assertEquals(25, (float) $row->closing_qty);
 
-        $withSubmitted = app(\App\Services\SummaryService::class)->summary(2026, ReportPeriod::Year, ReportForm::Usage, ['accepted', 'submitted']);
+        $withSubmitted = app(SummaryService::class)->summary(2026, ReportPeriod::Year, ReportForm::Usage, ['accepted', 'submitted']);
         $this->assertEquals(111, (float) $withSubmitted['narcotic']->first()->opening_qty);
 
         $this->actingAs($inspector)->get('/summary?year=2026&period=12&form=usage')->assertOk()->assertSee('Морфин');

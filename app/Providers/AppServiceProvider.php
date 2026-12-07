@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Operation;
 use App\Models\Report;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
@@ -23,7 +24,7 @@ class AppServiceProvider extends ServiceProvider
         // (ReportPolicy decides for them too).
         Gate::before(function ($user, string $ability, array $arguments) {
             $target = $arguments[0] ?? null;
-            if ($target === Report::class || $target instanceof Report) {
+            if (in_array($target, [Report::class, Operation::class], true) || $target instanceof Report || $target instanceof Operation) {
                 return null;
             }
 

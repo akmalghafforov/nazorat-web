@@ -52,7 +52,7 @@
                                 @if ($r)
                                     <a href="{{ route('reports.show', $r) }}" class="rounded-full px-2 py-0.5 text-xs font-medium {{ $r->status->badgeClasses() }}">{{ $r->status->label() }}</a>
                                 @else
-                                    <span class="text-xs text-slate-400">{{ __('Not started') }}</span>
+                                    <span class="whitespace-nowrap text-xs text-slate-400">{{ __('Not started') }}</span>
                                 @endif
                             </td>
                         @endforeach

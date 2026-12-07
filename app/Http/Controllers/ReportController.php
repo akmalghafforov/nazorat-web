@@ -8,6 +8,7 @@ use App\Enums\ReportStatus;
 use App\Models\Institution;
 use App\Models\Report;
 use App\Services\ExcelExporter;
+use App\Services\JournalService;
 use App\Services\ReportService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
@@ -145,6 +146,16 @@ class ReportController extends Controller
         $name = sprintf('nazorat-%s-%d-%dm-%d.pdf', $report->form->value, $report->year, $report->period_months->value, $report->institution_id);
 
         return $pdf->download($name);
+    }
+
+    /** Replace the rows of an editable report with totals computed from the operations journal. */
+    public function fillFromJournal(Report $report, JournalService $journal): RedirectResponse
+    {
+        $this->authorize('update', $report);
+
+        $this->reports->saveRows($report, $journal->rowsForReport($report));
+
+        return redirect()->route('reports.edit', $report)->with('status', __('Rows were filled from the operations journal. Check them before submitting.'));
     }
 
     public function xlsx(Report $report, ExcelExporter $excel)

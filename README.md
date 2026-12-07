@@ -21,8 +21,13 @@ UI language: Tajik (default) and Russian.
   groups, live closing stock, validation, opening stock carried over from last year's report,
   submission by the institution head with locking, print view and PDF matching the official templates.
 
-Next phases: review workflow (accept / return with comments), submission tracker and regional
-summaries with Excel export, daily operations journal.
+- **Phase 3:** review workflow (accept, return with comment, reopen), submission tracker per period,
+  regional summary per substance, Excel exports (single report, tracker, summary).
+- **Phase 4:** daily operations journal (opening balance, receipt, dispense with prescription copy,
+  prescription issued, destruction, import, export) with no-negative-stock rule and cancel-with-reason,
+  stock balances, and filling any report form from the journal.
+- **Phase 5:** security headers, daily backups (`php artisan nazorat:backup`), Docker setup,
+  deployment guide (`docs/DEPLOY.md`), user guides in Tajik and Russian (`docs/`, also under Help in the app).
 
 ## Roles
 

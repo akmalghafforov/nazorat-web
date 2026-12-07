@@ -2,6 +2,11 @@
 
 return [
     'after_or_equal' => 'Қимати «:attribute» бояд санаи баробар ё баъд аз :date бошад.',
+    'before_or_equal' => 'Қимати «:attribute» бояд санаи баробар ё пеш аз :date бошад.',
+    'date_format' => 'Қимати «:attribute» ба формати :format мувофиқ нест.',
+    'file' => '«:attribute» бояд файл бошад.',
+    'mimes' => '«:attribute» бояд файли навъи :values бошад.',
+    'uploaded' => 'Боргузории «:attribute» иҷро нашуд.',
     'boolean' => 'Қимати «:attribute» бояд ҳа ё не бошад.',
     'confirmed' => 'Тасдиқи «:attribute» мувофиқат намекунад.',
     'current_password' => 'Парол нодуруст аст.',
@@ -12,6 +17,7 @@ return [
     'in' => 'Қимати интихобшудаи «:attribute» нодуруст аст.',
     'integer' => 'Қимати «:attribute» бояд адади бутун бошад.',
     'max' => [
+        'file' => '«:attribute» набояд аз :max КБ зиёд бошад.',
         'numeric' => 'Қимати «:attribute» набояд аз :max зиёд бошад.',
         'string' => '«:attribute» набояд аз :max аломат зиёд бошад.',
     ],
@@ -60,5 +66,16 @@ return [
         'reason' => 'Сабаби нобудсозӣ',
         'from_country' => 'Аз кадом давлат',
         'to_country' => 'Ба кадом давлат',
+        'operation_date' => 'Сана',
+        'substance_name' => 'Номгӯй',
+        'patient_code' => 'Рамзи бемор',
+        'prescription_no' => 'Рақами дорухат',
+        'prescriber' => 'Муассисае, ки дорухат навиштааст',
+        'attachment' => 'Нусхаи дорухат',
+        'counterparty' => 'Таъминкунанда',
+        'country' => 'Давлат',
+        'pure_amount' => 'Моддаи холис',
+        'comment' => 'Шарҳ',
+        'cancel_reason' => 'Сабаби бекор кардан',
     ],
 ];

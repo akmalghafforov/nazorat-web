@@ -2,6 +2,11 @@
 
 return [
     'after_or_equal' => 'Поле «:attribute» должно быть датой не раньше :date.',
+    'before_or_equal' => 'Поле «:attribute» должно быть датой не позже :date.',
+    'date_format' => 'Поле «:attribute» не соответствует формату :format.',
+    'file' => 'Поле «:attribute» должно быть файлом.',
+    'mimes' => 'Поле «:attribute» должно быть файлом типа :values.',
+    'uploaded' => 'Не удалось загрузить «:attribute».',
     'boolean' => 'Поле «:attribute» должно быть «да» или «нет».',
     'confirmed' => 'Подтверждение поля «:attribute» не совпадает.',
     'current_password' => 'Неверный пароль.',
@@ -12,6 +17,7 @@ return [
     'in' => 'Выбрано недопустимое значение поля «:attribute».',
     'integer' => 'Поле «:attribute» должно быть целым числом.',
     'max' => [
+        'file' => 'Размер «:attribute» не может превышать :max КБ.',
         'numeric' => 'Поле «:attribute» не может быть больше :max.',
         'string' => 'Поле «:attribute» не может быть длиннее :max символов.',
     ],
@@ -60,5 +66,16 @@ return [
         'reason' => 'Причина уничтожения',
         'from_country' => 'Из какой страны',
         'to_country' => 'В какую страну',
+        'operation_date' => 'Дата',
+        'substance_name' => 'Наименование',
+        'patient_code' => 'Код пациента',
+        'prescription_no' => 'Номер рецепта',
+        'prescriber' => 'Кто выписал рецепт',
+        'attachment' => 'Копия рецепта',
+        'counterparty' => 'Поставщик',
+        'country' => 'Страна',
+        'pure_amount' => 'Чистое вещество',
+        'comment' => 'Комментарий',
+        'cancel_reason' => 'Причина отмены',
     ],
 ];

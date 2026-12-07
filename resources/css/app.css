@@ -18,3 +18,14 @@
 .report-view .form-table tr.group td { @apply bg-slate-100 text-center text-xs font-semibold tracking-wide; }
 .report-view .form-table .num { @apply text-right tabular-nums whitespace-nowrap; }
 .report-view .form-table .c-no { @apply w-10 text-center; }
+
+/* User guide */
+.prose-guide h1 { @apply mb-4 text-2xl font-semibold; }
+.prose-guide h2 { @apply mb-3 mt-8 text-xl font-semibold; }
+.prose-guide h3 { @apply mb-2 mt-6 font-semibold; }
+.prose-guide p { @apply my-3 text-sm leading-6; }
+.prose-guide ul { @apply my-3 list-disc space-y-1 pl-6 text-sm; }
+.prose-guide ol { @apply my-3 list-decimal space-y-1 pl-6 text-sm; }
+.prose-guide table { @apply my-4 w-full border-collapse text-sm; }
+.prose-guide th, .prose-guide td { @apply border border-slate-200 px-3 py-2 text-left align-top; }
+.prose-guide th { @apply bg-slate-50; }

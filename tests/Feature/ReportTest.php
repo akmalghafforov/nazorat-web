@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Enums\Role;
 use App\Enums\ReportStatus;
+use App\Enums\Role;
 use App\Livewire\ReportEditor;
 use App\Models\Report;
 use App\Models\Substance;
