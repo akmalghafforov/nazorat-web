@@ -94,12 +94,12 @@ class SummaryService
             ->when($districtId, fn ($q) => $q->where('i.district_id', $districtId))
             ->selectRaw(implode(', ', array_merge([
                 'rr.category',
-                'MIN(rr.substance_name) AS substance_name',
-                'MIN(rr.dosage_form) AS dosage_form',
+                '(ARRAY_AGG(rr.substance_name ORDER BY rr.id))[1] AS substance_name',
+                '(ARRAY_AGG(rr.dosage_form ORDER BY rr.id))[1] AS dosage_form',
                 'COUNT(DISTINCT r.institution_id) AS institutions',
             ], $columns)))
             ->groupByRaw(implode(', ', $groupBy))
-            ->orderByRaw('MIN(rr.substance_name)')
+            ->orderByRaw('LOWER((ARRAY_AGG(rr.substance_name ORDER BY rr.id))[1])')
             ->get()
             ->groupBy('category');
 

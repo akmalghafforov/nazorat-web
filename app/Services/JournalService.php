@@ -112,9 +112,9 @@ class JournalService
             ->where('institution_id', $institution->id)
             ->whereNull('cancelled_at')
             ->when($asOf, fn ($q) => $q->where('operation_date', '<=', $asOf))
-            ->selectRaw('item_key, category, MIN(substance_name) AS substance_name, MIN(dosage_form) AS dosage_form, MIN(unit) AS unit, SUM('.Operation::signedSql().') AS balance, MAX(operation_date) AS last_movement')
+            ->selectRaw('item_key, category, (ARRAY_AGG(substance_name ORDER BY id))[1] AS substance_name, (ARRAY_AGG(dosage_form ORDER BY id))[1] AS dosage_form, (ARRAY_AGG(unit ORDER BY id))[1] AS unit, SUM('.Operation::signedSql().') AS balance, MAX(operation_date) AS last_movement')
             ->groupBy('item_key', 'category')
-            ->orderBy('category')->orderByRaw('MIN(substance_name)')
+            ->orderBy('category')->orderByRaw('LOWER((ARRAY_AGG(substance_name ORDER BY id))[1])')
             ->get();
     }
 
