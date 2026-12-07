@@ -5,7 +5,11 @@
             <div class="text-sm text-slate-500">{{ $institution->type->label() }}</div>
             <div class="mt-1 text-xl font-semibold">{{ $institution->displayName() }}</div>
             <div class="mt-4 flex flex-wrap gap-2">
-                <x-button :href="route('reports.create')">+ {{ __('New report') }}</x-button>
+                @can('create', App\Models\Operation::class)
+                    <x-button :href="route('journal.create')">+ {{ __('Operation') }}</x-button>
+                @endcan
+                <x-button variant="secondary" :href="route('stock')">{{ __('Stock') }}</x-button>
+                <x-button variant="secondary" :href="route('reports.create')">+ {{ __('New report') }}</x-button>
                 <x-button variant="secondary" :href="route('reports.index')">{{ __('Reports') }}</x-button>
                 <x-button variant="secondary" :href="route('institutions.show', $institution)">{{ __('Institution details') }}</x-button>
             </div>

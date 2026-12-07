@@ -75,9 +75,13 @@ class OversightController extends Controller
             'district' => ['nullable', 'integer', 'min:1', 'max:2147483647'],
         ]);
 
+        // With no period chosen, open on the period institutions are reporting on now.
+        [$currentYear, $currentPeriod] = ReportPeriod::current();
+        $chosen = isset($data['year']) || isset($data['period']);
+
         return [
-            'year' => (int) ($data['year'] ?? now()->year),
-            'period' => ReportPeriod::tryFrom((int) ($data['period'] ?? 0)) ?? ReportPeriod::Year,
+            'year' => (int) ($data['year'] ?? ($chosen ? now()->year : $currentYear)),
+            'period' => ReportPeriod::tryFrom((int) ($data['period'] ?? 0)) ?? ($chosen ? ReportPeriod::Year : $currentPeriod),
             'type' => $data['type'] ?? null,
             'district' => isset($data['district']) ? (int) $data['district'] : null,
         ];

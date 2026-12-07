@@ -24,6 +24,7 @@ class SubstanceController extends Controller
         return view('substances.form', [
             'substance' => new Substance(['is_active' => true]),
             'categories' => SubstanceCategory::options(),
+            'suggestions' => $this->suggestions(),
         ]);
     }
 
@@ -41,6 +42,7 @@ class SubstanceController extends Controller
         return view('substances.form', [
             'substance' => $substance,
             'categories' => SubstanceCategory::options(),
+            'suggestions' => $this->suggestions(),
         ]);
     }
 
@@ -58,5 +60,18 @@ class SubstanceController extends Controller
         $substance->delete();
 
         return redirect()->route('substances.index')->with('status', __('Deleted.'));
+    }
+
+    /**
+     * Values already used in the catalogue, offered as suggestions so units stay consistent.
+     *
+     * @return array{dosage_form: array<int, string>, unit: array<int, string>, pure_unit: array<int, string>}
+     */
+    private function suggestions(): array
+    {
+        $values = fn (string $column): array => Substance::query()->whereNotNull($column)->where($column, '!=', '')
+            ->distinct()->orderBy($column)->limit(200)->pluck($column)->all();
+
+        return ['dosage_form' => $values('dosage_form'), 'unit' => $values('unit'), 'pure_unit' => $values('pure_unit')];
     }
 }

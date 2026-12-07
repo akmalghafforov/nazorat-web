@@ -29,6 +29,9 @@ class ReportEditor extends Component
 
     public bool $dirty = false;
 
+    /** Time of the last successful save in this session, shown next to the Save button. */
+    public ?string $savedAt = null;
+
     private const HEADER_FIELDS = Report::EDITABLE_HEADER;
 
     private const ROW_FIELDS = [
@@ -121,7 +124,7 @@ class ReportEditor extends Component
 
         $this->persist($report, $service);
         $this->dirty = false;
-        session()->flash('status', __('Saved.'));
+        $this->savedAt = now()->format('H:i');
     }
 
     public function submit(ReportService $service)
@@ -138,6 +141,7 @@ class ReportEditor extends Component
         ], attributes: $this->attributeNames());
 
         $service->submit($report, auth()->user());
+        $this->dirty = false;
 
         session()->flash('status', __('Report submitted to the supervision service.'));
 
@@ -238,11 +242,14 @@ class ReportEditor extends Component
     public function render()
     {
         $report = $this->report();
+        $substances = Substance::where('is_active', true)->orderBy('category')->orderBy('name')->get();
 
         return view('livewire.report-editor', [
             'report' => $report,
             'categories' => SubstanceCategory::cases(),
-            'substances' => Substance::where('is_active', true)->orderBy('category')->orderBy('name')->get(),
+            'substances' => $substances,
+            'catalogue' => $substances->groupBy(fn (Substance $s) => $s->category->value)
+                ->map(fn ($group) => $group->mapWithKeys(fn (Substance $s) => [$s->id => $s->fullName()])),
             'canSubmit' => auth()->user()->can('submit', $report),
         ]);
     }

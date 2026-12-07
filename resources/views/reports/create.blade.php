@@ -1,21 +1,14 @@
 <x-layouts.app :title="__('New report')">
+    <x-back-link :href="route('reports.index')">{{ __('Reports') }}</x-back-link>
     <x-page-header :title="__('New report')" />
-    <form method="POST" action="{{ route('reports.store') }}" class="max-w-xl space-y-6">
+    <form data-submit-once method="POST" action="{{ route('reports.store') }}" class="max-w-xl space-y-6">
         @csrf
+        <x-form-errors />
         <x-card>
             <div class="space-y-4">
                 @if ($institutions->isNotEmpty())
-                    <div>
-                        <label for="institution_id" class="block text-sm font-medium text-slate-700">{{ __('Institution') }} <span class="text-red-600">*</span></label>
-                        <select id="institution_id" name="institution_id" required class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm">
-                            <option value="">—</option>
-                            @foreach ($institutions as $institution)
-                                <option value="{{ $institution->id }}" @selected(old('institution_id') == $institution->id)>{{ $institution->displayName() }}</option>
-                            @endforeach
-                        </select>
-                        <p class="mt-1 text-xs text-slate-500">{{ __('For entering a paper report on behalf of an institution') }}</p>
-                        @error('institution_id')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
-                    </div>
+                    <x-search-select name="institution_id" :label="__('Institution')" :options="$institutions->mapWithKeys(fn ($i) => [$i->id => $i->displayName()])" required
+                        :hint="__('For entering a paper report on behalf of an institution')" />
                 @endif
                 <x-select name="form" :label="__('Report form')" :options="App\Enums\ReportForm::options()" :value="request('form', 'usage')" required />
                 <div class="grid grid-cols-2 gap-4">
@@ -26,7 +19,7 @@
             </div>
         </x-card>
         <div class="flex gap-2">
-            <x-button>{{ __('Create') }}</x-button>
+            <x-button :data-busy="__('Saving…')">{{ __('Create') }}</x-button>
             <x-button variant="secondary" :href="route('reports.index')">{{ __('Cancel') }}</x-button>
         </div>
     </form>

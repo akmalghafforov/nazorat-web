@@ -59,10 +59,14 @@ class ReportTest extends NazoratTestCase
             ->set('rows.0.received_qty', '50')
             ->set('rows.0.used_qty', '80')
             ->call('save')
-            ->assertHasErrors('rows.0.used_qty');
+            ->assertHasErrors('rows.0.used_qty')
+            ->assertSet('dirty', true)
+            ->assertSet('savedAt', null);
         $this->assertSame(0, $report->rows()->count());
 
-        $component->set('rows.0.used_qty', '35.5')->call('save')->assertHasNoErrors();
+        $component->set('rows.0.used_qty', '35.5')->call('save')->assertHasNoErrors()
+            ->assertSet('dirty', false)
+            ->assertSet('savedAt', now()->format('H:i'));
         $this->assertSame('34.500', $report->rows()->first()->closing_qty);
     }
 

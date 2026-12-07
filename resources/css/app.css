@@ -5,6 +5,8 @@
 @source '../views/**/*.blade.php';
 @source '../../app/**/*.php';
 
+[x-cloak] { display: none !important; }
+
 @theme {
     --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
 }
