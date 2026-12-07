@@ -1,0 +1,100 @@
+name: Docker
+
+# Builds the production image, starts the full docker compose stack
+# (PostgreSQL, PHP-FPM, Nginx, scheduler) and smoke-tests the running app.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Create production .env
+        run: |
+          cp .env.example .env
+          sed -i \
+            -e "s|^APP_ENV=.*|APP_ENV=production|" \
+            -e "s|^APP_DEBUG=.*|APP_DEBUG=false|" \
+            -e "s|^APP_URL=.*|APP_URL=http://localhost:8080|" \
+            -e "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" \
+            -e "s|^DB_PASSWORD=.*|DB_PASSWORD=$(openssl rand -hex 16)|" \
+            .env
+
+      - name: Build images
+        run: docker compose build
+
+      - name: Start the stack
+        run: docker compose up -d
+
+      - name: Wait for the app
+        run: |
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/login || true)
+            if [ "$code" = "200" ]; then echo "App is up after $((i * 3))s"; exit 0; fi
+            sleep 3
+          done
+          echo "App did not answer with 200 on /login (last code: $code)"
+          exit 1
+
+      - name: Seed reference data and create an administrator
+        run: |
+          docker compose exec -T app su-exec www-data php artisan db:seed --force
+          printf 'SmokeTest12345\nSmokeTest12345\n' | \
+            docker compose exec -T app su-exec www-data php artisan nazorat:create-admin smoke@example.test
+
+      - name: Smoke test
+        run: |
+          set -e
+          base=http://localhost:8080
+          jar=$(mktemp)
+
+          check() { # url, expected text
+            body=$(curl -sf -b "$jar" -c "$jar" "$base$1")
+            echo "$body" | grep -q "$2" || { echo "FAIL: $1 does not contain '$2'"; exit 1; }
+            echo "ok  $1"
+          }
+
+          # Login page, in Tajik, with security headers and built CSS.
+          curl -sfI "$base/login" | grep -qi '^x-frame-options: DENY' && echo "ok  security headers"
+          check /login 'Назорат'
+          css=$(curl -sf "$base/login" | grep -o '/build/assets/app-[^"]*\.css' | head -1)
+          curl -sf -o /dev/null "$base$css" && echo "ok  $css"
+
+          # Log in.
+          token=$(curl -sf -b "$jar" -c "$jar" "$base/login" | grep -o 'name="_token" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"$//')
+          code=$(curl -s -o /dev/null -w '%{http_code}' -b "$jar" -c "$jar" -X POST "$base/login" \
+            --data-urlencode "_token=$token" --data-urlencode "email=smoke@example.test" --data-urlencode "password=SmokeTest12345")
+          [ "$code" = "302" ] || { echo "FAIL: login returned $code"; exit 1; }
+          echo "ok  login"
+
+          check / 'Шарҳи умумӣ'
+          check '/institutions?q=Фарм' 'Суғд Фарм'
+          check /reports 'Ҳисоботҳо'
+          check '/tracker?year=2026&period=12' '122'
+          check /help 'Дастури корбар'
+          curl -sf -b "$jar" -o /tmp/summary.xlsx "$base/summary?year=2026&period=12&form=usage&export=xlsx"
+          head -c 2 /tmp/summary.xlsx | grep -q PK && echo "ok  Excel export"
+
+      - name: Backup command works in the scheduler container
+        run: |
+          docker compose exec -T scheduler su-exec www-data php artisan nazorat:backup
+          docker compose exec -T scheduler sh -c 'ls -l /var/backups/nazorat && ls /var/backups/nazorat | grep -q "nazorat-db-.*\.dump"'
+
+      - name: Show logs
+        if: always()
+        run: |
+          docker compose ps
+          docker compose logs --no-color --tail=200

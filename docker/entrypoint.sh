@@ -4,6 +4,9 @@ cd /var/www/html
 as_www() { su-exec www-data "$@"; }
 
 chown -R www-data:www-data storage
+if [ -n "${BACKUP_PATH:-}" ]; then
+    mkdir -p "$BACKUP_PATH" && chown www-data:www-data "$BACKUP_PATH" && chmod 700 "$BACKUP_PATH"
+fi
 
 if [ "$1" = "php-fpm" ]; then
     # Share the built public assets with the nginx container.
