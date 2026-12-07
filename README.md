@@ -14,20 +14,24 @@ UI language: Tajik (default) and Russian.
 
 ## Status
 
-**Phase 1 (this code):** login and roles, Tajik/Russian UI, institution registry
-(122 institutions imported from the official lists), substance catalogue, user management, audit log.
+- **Phase 1:** login and roles, Tajik/Russian UI, institution registry
+  (122 institutions imported from the official lists), substance catalogue, user management, audit log.
+- **Phase 2:** the three 2026 report forms (Usage, Destruction, Import/Export): creation per institution,
+  year and period (3/6/9/12 months, cumulative from 1 January), row entry grouped in the four official
+  groups, live closing stock, validation, opening stock carried over from last year's report,
+  submission by the institution head with locking, print view and PDF matching the official templates.
 
-Next phases: the three report forms (Usage, Destruction, Import/Export) with print/PDF,
-submission and review workflow, dashboards, daily operations journal.
+Next phases: review workflow (accept / return with comments), submission tracker and regional
+summaries with Excel export, daily operations journal.
 
 ## Roles
 
 | Role | Access |
 |---|---|
 | `super_admin` | Everything, including user management and deletions |
-| `inspector` | All institutions, catalogue, audit log |
-| `institution_head` | Own institution; may edit its requisites (address, contacts, signatories) |
-| `institution_operator` | Own institution, read-only catalogue |
+| `inspector` | All institutions and reports, catalogue, audit log; can enter a paper report on an institution's behalf |
+| `institution_head` | Own institution; edits its requisites, prepares and **submits** reports |
+| `institution_operator` | Own institution; prepares reports (cannot submit), read-only catalogue |
 
 ## Local setup
 
@@ -58,3 +62,8 @@ php artisan test
 legacy Tajik font encoding (Њ→Ҳ, Ї→Ӣ, Ѓ→Ғ, Ў→Ӯ, Љ→Ҷ, Ќ→Қ); names were converted to Unicode. The registries
 list names only: districts were inferred from the names where possible, pharmacies are imported as retail,
 and licence numbers, addresses and contacts must be filled in by the supervision service.
+
+## Configuration
+
+The addressee printed on the Usage and Import/Export forms is set in `.env`:
+`NAZORAT_ADDRESSEE_POSITION`, `NAZORAT_ADDRESSEE_NAME`.

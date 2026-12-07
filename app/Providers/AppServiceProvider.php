@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Report;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
@@ -18,8 +19,16 @@ class AppServiceProvider extends ServiceProvider
     {
         Model::preventLazyLoading(! $this->app->isProduction());
 
-        // Super administrators may do everything the policies allow anyone.
-        Gate::before(fn ($user) => $user->isSuperAdmin() ? true : null);
+        // Super administrators may do everything, except bypass report locks
+        // (ReportPolicy decides for them too).
+        Gate::before(function ($user, string $ability, array $arguments) {
+            $target = $arguments[0] ?? null;
+            if ($target === Report::class || $target instanceof Report) {
+                return null;
+            }
+
+            return $user->isSuperAdmin() ? true : null;
+        });
 
         Paginator::useTailwind();
     }

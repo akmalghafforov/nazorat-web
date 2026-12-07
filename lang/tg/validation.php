@@ -34,6 +34,8 @@ return [
     'string' => 'Қимати «:attribute» бояд матн бошад.',
     'unique' => 'Чунин «:attribute» аллакай мавҷуд аст.',
 
+    'gt' => ['numeric' => 'Қимати «:attribute» бояд аз :value зиёд бошад.'],
+
     'attributes' => [
         'name' => 'Ном',
         'type' => 'Навъ',
@@ -51,5 +53,12 @@ return [
         'unit' => 'Воҳиди ҳисоб',
         'pure_per_unit' => 'Моддаи холис дар як воҳид',
         'pure_unit' => 'Воҳиди моддаи холис',
+        'opening_qty' => 'Захира дар аввали давра',
+        'received_qty' => 'Воридот',
+        'used_qty' => 'Истифода гардид',
+        'quantity' => 'Миқдор',
+        'reason' => 'Сабаби нобудсозӣ',
+        'from_country' => 'Аз кадом давлат',
+        'to_country' => 'Ба кадом давлат',
     ],
 ];

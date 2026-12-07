@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\InstitutionType;
 use App\Models\Institution;
+use App\Models\Report;
 use App\Models\Substance;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -31,6 +32,7 @@ class DashboardController extends Controller
             'total' => $byType->sum(),
             'substances' => Substance::where('is_active', true)->count(),
             'missingLicense' => Institution::where('is_active', true)->whereNull('license_number')->count(),
+            'recentReports' => Report::whereNotNull('submitted_at')->latest('submitted_at')->limit(10)->get(),
             'expiring' => Institution::where('is_active', true)
                 ->whereNotNull('license_to')
                 ->where('license_to', '<=', now()->addDays(60))

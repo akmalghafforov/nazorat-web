@@ -4,7 +4,9 @@
         <x-card>
             <div class="text-sm text-slate-500">{{ $institution->type->label() }}</div>
             <div class="mt-1 text-xl font-semibold">{{ $institution->displayName() }}</div>
-            <div class="mt-4">
+            <div class="mt-4 flex flex-wrap gap-2">
+                <x-button :href="route('reports.create')">+ {{ __('New report') }}</x-button>
+                <x-button variant="secondary" :href="route('reports.index')">{{ __('Reports') }}</x-button>
                 <x-button variant="secondary" :href="route('institutions.show', $institution)">{{ __('Institution details') }}</x-button>
             </div>
         </x-card>
@@ -13,9 +15,6 @@
                 <p class="text-sm text-amber-900">{{ __('Some requisites printed on report forms are missing. Ask your institution head or the supervision service to fill them in.') }}</p>
             </x-card>
         @endif
-        <x-card class="mt-4 border-sky-200 bg-sky-50">
-            <p class="text-sm text-sky-900">{{ __('Report forms (Usage, Destruction, Import and export) arrive in the next phase.') }}</p>
-        </x-card>
     @else
         <x-card><p class="text-sm text-slate-600">{{ __('Your account is not linked to an institution yet. Contact the supervision service.') }}</p></x-card>
     @endif

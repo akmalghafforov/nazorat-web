@@ -24,6 +24,18 @@
     </div>
 
     <x-card class="mt-6">
+        <h2 class="mb-3 font-semibold">{{ __('Recently submitted reports') }}</h2>
+        @forelse ($recentReports as $report)
+            <div class="flex justify-between gap-4 border-t border-slate-100 py-2 text-sm first:border-0">
+                <a href="{{ route('reports.show', $report) }}" class="text-sky-700 hover:underline">{{ $report->institution_name }}</a>
+                <span class="text-slate-600">{{ $report->title() }} · {{ $report->submitted_at->format('d.m.Y') }}</span>
+            </div>
+        @empty
+            <p class="text-sm text-slate-500">{{ __('None.') }}</p>
+        @endforelse
+    </x-card>
+
+    <x-card class="mt-6">
         <h2 class="mb-3 font-semibold">{{ __('Licences expiring within 60 days') }}</h2>
         @forelse ($expiring as $institution)
             <div class="flex justify-between border-t border-slate-100 py-2 text-sm first:border-0">
@@ -33,9 +45,5 @@
         @empty
             <p class="text-sm text-slate-500">{{ __('None.') }}</p>
         @endforelse
-    </x-card>
-
-    <x-card class="mt-6 border-sky-200 bg-sky-50">
-        <p class="text-sm text-sky-900">{{ __('Report forms (Usage, Destruction, Import and export) arrive in the next phase.') }}</p>
     </x-card>
 </x-layouts.app>

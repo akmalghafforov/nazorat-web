@@ -24,6 +24,7 @@
                 } elseif ($u->institution_id) {
                     $links[] = ['institutions.show', __('My institution'), 'institutions.*', $u->institution_id];
                 }
+                $links[] = ['reports.index', __('Reports'), 'reports.*'];
                 $links[] = ['substances.index', __('Substance catalogue'), 'substances.*'];
                 if ($u->isSuperAdmin()) {
                     $links[] = ['users.index', __('Users'), 'users.*'];

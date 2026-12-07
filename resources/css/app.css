@@ -8,3 +8,13 @@
 @theme {
     --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
 }
+
+/* Read-only report table (same markup as the printed form) */
+.report-view .form-table { @apply w-full border-collapse text-sm; }
+.report-view .form-table th,
+.report-view .form-table td { @apply border border-slate-300 px-2 py-1 align-top; }
+.report-view .form-table th { @apply bg-slate-50 text-center align-middle text-xs font-semibold text-slate-700; }
+.report-view .form-table tr.nums td { @apply py-0.5 text-center text-xs text-slate-400; }
+.report-view .form-table tr.group td { @apply bg-slate-100 text-center text-xs font-semibold tracking-wide; }
+.report-view .form-table .num { @apply text-right tabular-nums whitespace-nowrap; }
+.report-view .form-table .c-no { @apply w-10 text-center; }
