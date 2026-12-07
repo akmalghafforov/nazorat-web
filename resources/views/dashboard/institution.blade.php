@@ -1,0 +1,22 @@
+<x-layouts.app :title="__('Overview')">
+    <x-page-header :title="__('Overview')" />
+    @if ($institution)
+        <x-card>
+            <div class="text-sm text-slate-500">{{ $institution->type->label() }}</div>
+            <div class="mt-1 text-xl font-semibold">{{ $institution->displayName() }}</div>
+            <div class="mt-4">
+                <x-button variant="secondary" :href="route('institutions.show', $institution)">{{ __('Institution details') }}</x-button>
+            </div>
+        </x-card>
+        @if (! $institution->license_number || ! $institution->email || ! $institution->head_name)
+            <x-card class="mt-4 border-amber-200 bg-amber-50">
+                <p class="text-sm text-amber-900">{{ __('Some requisites printed on report forms are missing. Ask your institution head or the supervision service to fill them in.') }}</p>
+            </x-card>
+        @endif
+        <x-card class="mt-4 border-sky-200 bg-sky-50">
+            <p class="text-sm text-sky-900">{{ __('Report forms (Usage, Destruction, Import and export) arrive in the next phase.') }}</p>
+        </x-card>
+    @else
+        <x-card><p class="text-sm text-slate-600">{{ __('Your account is not linked to an institution yet. Contact the supervision service.') }}</p></x-card>
+    @endif
+</x-layouts.app>

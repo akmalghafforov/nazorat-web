@@ -1,0 +1,856 @@
+[
+ {
+  "name": "Беморхонаи клиникавии вилояти Суғд ба номи С. Қутфиддинов",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "Беморхонаи клиникавии №1 шаҳри Хуҷанд",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Хуҷанд"
+ },
+ {
+  "name": "Беморхонаи шаҳрии №2 ш. Хуҷанд",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Хуҷанд"
+ },
+ {
+  "name": "Беморхонаи клиникавии бачагонаи вилояти Суғд",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "Беморхонаи касалиҳои сирояткунандаи ш Хуҷанд",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Хуҷанд"
+ },
+ {
+  "name": "Таваллудхонаи вилояти Суғд",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "Таваллудхонаи шаҳрии ш.Хуҷанд",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Хуҷанд"
+ },
+ {
+  "name": "Стансияи ёрии таъҷилии тиббии ш. Хуҷанд",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Хуҷанд"
+ },
+ {
+  "name": "Маркази наркологии вилояти Суғд",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "Маркази микроҷарроҳии чашми вилояти Суғд",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "Маркази равонпизишкии вилояти Суғд",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "Маркази саратоншиносии вилояти",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "Маркази дилшиносии вилояти Суғд",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "МД «Маркази клиникии эндокринологии вил.Суғд»",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "Маркази саломатии 1-и",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "Маркази саломатии №2 -и ш. Хуҷанд",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Хуҷанд"
+ },
+ {
+  "name": "Маркази саломатии №3-и шаҳри Хуҷанд",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Хуҷанд"
+ },
+ {
+  "name": "Маркази саломатии №4-и ш Хуҷанд",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Хуҷанд"
+ },
+ {
+  "name": "Маркази саломатии №5-и ш Хуҷанд",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Хуҷанд"
+ },
+ {
+  "name": "Маркази саломатии №6-и ш Хуҷанд",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Хуҷанд"
+ },
+ {
+  "name": "БМН Истаравшан",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Истаравшан"
+ },
+ {
+  "name": "КАТС-и ш. Истаравшан",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Истаравшан"
+ },
+ {
+  "name": "Маркази байниноҳиявии дилшиносӣ-и ш.Истаравшан",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Истаравшан"
+ },
+ {
+  "name": "Табобати ҷойивазкунии ёрирасон дар ш.Истаравшан",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Истаравшан"
+ },
+ {
+  "name": "Маркази равоншиносӣ ш.Истаравшан",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Истаравшан"
+ },
+ {
+  "name": "Маркази саломатии ноҳиявии ш Панҷакент",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Панҷакент"
+ },
+ {
+  "name": "Таваллудхонаи шаҳрии ш. Панҷакент",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Панҷакент"
+ },
+ {
+  "name": "Беморхонаи бемориҳои кӯдаконаи ш. Панҷакент",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Панҷакент"
+ },
+ {
+  "name": "Беморхонаи марказии ба номи Ӯроқбой Разоқови шаҳри Панҷакент",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Панҷакент"
+ },
+ {
+  "name": "Маркази солимгардонии руҳӣ ва наркологии ш. Панҷакент",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Панҷакент"
+ },
+ {
+  "name": "«Муассисаи байниноҳиявии дилшиносии шаҳри Панҷакент»",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Панҷакент"
+ },
+ {
+  "name": "Маркази саломатии ш.Исфара",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Исфара"
+ },
+ {
+  "name": "Муассисаи давлатии тандурустии «Беморхонаи касалиҳои рӯҳии вилояти Суғд» шаҳри Исфара, ҷамоати Лакон",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Исфара"
+ },
+ {
+  "name": "БМШ Исфара ш. Исфара",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Исфара"
+ },
+ {
+  "name": "БМ№1 Ворух ш.Исфара, ҷам.Ворух",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Исфара"
+ },
+ {
+  "name": "БМ №2 ш.Исфара, ҷам.Чоркуҳ",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Исфара"
+ },
+ {
+  "name": "БМН Конибодом, ш. Конибодом",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Конибодом"
+ },
+ {
+  "name": "Маркази равоншиносӣ дар ш. Конибодом ш. Конибодом",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Конибодом"
+ },
+ {
+  "name": "Беморхонаи бачагона дар ш. Конибодом",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Конибодом"
+ },
+ {
+  "name": "Маркази Саломатии ш.Конибодом",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Конибодом"
+ },
+ {
+  "name": "БМН Ҷаббор Расулов н.Ҷ. Расулов",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Ҷаббор Расулов"
+ },
+ {
+  "name": "Хона – интернати бемориҳои рӯҳӣ дар ноҳияи Ҷ. Расулов ҷ. Деҳмой",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Ҷаббор Расулов"
+ },
+ {
+  "name": "Маркази мубориза бар зидди бемориҳои сили в Суғд н Ҷ. Расулов, ҷ Деҳмой",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Ҷаббор Расулов"
+ },
+ {
+  "name": "КАТС-и н.Ҷ.Расулов",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Ҷаббор Расулов"
+ },
+ {
+  "name": "Беморхонаи марказии н. Б. Ғафуров",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Бобоҷон Ғафуров"
+ },
+ {
+  "name": "МД «Беморхонаи ноҳиявии №1 Хистеварз» н.Б. Ғафуров",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Бобоҷон Ғафуров"
+ },
+ {
+  "name": "МД Беморхонаи ноҳиявии №2 ҷамоати Ёва н.Б. Ғафуров",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Бобоҷон Ғафуров"
+ },
+ {
+  "name": "Муассисаи давлатии «Беморхонаи ноҳиявии №3-и ҷамоати Ҳ. Усмонов»",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Бобоҷон Ғафуров"
+ },
+ {
+  "name": "МД «Маркази саломатии ноҳияи Б. Ғафуров» ноҳияи Б. Ғафуров",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Бобоҷон Ғафуров"
+ },
+ {
+  "name": "«Беморхонаи марказии шаҳри Бӯстон» ш Бӯстон",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Бӯстон"
+ },
+ {
+  "name": "Муассисаи давлатии Кумаки аввалияи тиббию санитарии ш.Бустон",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Бӯстон"
+ },
+ {
+  "name": "Нуқтаи Табобати Ҷойивазкунандаи Ёрирасони ш.Бустон",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Бӯстон"
+ },
+ {
+  "name": "БМН Спитамен н.Спитамен, ш-ки Нов",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Спитамен"
+ },
+ {
+  "name": "Маркази саломатии н. Спитамен",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Спитамен"
+ },
+ {
+  "name": "БМН Ашт н. Ашт",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Ашт"
+ },
+ {
+  "name": "Маркази Саломатии н.Ашт",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Ашт"
+ },
+ {
+  "name": "МД «Беморхонаи марказии ноҳияи Айнӣ»",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Айнӣ"
+ },
+ {
+  "name": "Маркази саломатии н.Айнӣ",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Айнӣ"
+ },
+ {
+  "name": "Беморхонаи ноҳиявии Зарафшон н.Айни шаҳраки Зарафшон-1",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Айнӣ"
+ },
+ {
+  "name": "БМН Мастчоҳ н. Мастчоҳ",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Мастчоҳ"
+ },
+ {
+  "name": "Маркази Саломатӣ н.Масчоҳ",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Мастчоҳ"
+ },
+ {
+  "name": "Беморхонаи ноҳиявии №1-и н. Деваштиҷ",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Деваштич"
+ },
+ {
+  "name": "БМН н.Деваштич",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Деваштич"
+ },
+ {
+  "name": "Маркази саломатии н.Деваштиҷ",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Деваштич"
+ },
+ {
+  "name": "Беморхонаи марказии н. Зафаробод",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Зафаробод"
+ },
+ {
+  "name": "Маркази саломатии ноҳияи н.Зафаробод",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Зафаробод"
+ },
+ {
+  "name": "БМШ ш.Гулистон",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Гулистон"
+ },
+ {
+  "name": "Маркази Саломатии ш.Гулистон",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Гулистон"
+ },
+ {
+  "name": "Беморхонаи №1 шаҳраки Адрасмон ш.Гулистон",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Гулистон"
+ },
+ {
+  "name": "Беморхонаи марказии ноҳияи Шаҳристон",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Шаҳристон"
+ },
+ {
+  "name": "Маркази Саломатии н.Шаҳристон",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Шаҳристон"
+ },
+ {
+  "name": "Беморхонаи марказии ш.Истиқлол",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Истиқлол"
+ },
+ {
+  "name": "Маркази Саломатии ш.Истиқлол",
+  "type": "public_medical",
+  "network": null,
+  "branch": null,
+  "district": "Истиқлол"
+ },
+ {
+  "name": "ҶДММ «Қарния»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «МТТ Афзал»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Муродҷон М»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Чордодарон»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «МТТ Дармонгоҳи Хуҷанд»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": "Хуҷанд"
+ },
+ {
+  "name": "ҶДММ «Баҳри Шифо»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Табибони шавқат»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Ортопед ва технологияи муосир»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Босира»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Синапс»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Дастаи Дил»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Шифобахши Аср»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Рустамзода»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Шифои Замон»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «МТТ Шифои комил»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Авитсенаи Истаравшан»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": "Истаравшан"
+ },
+ {
+  "name": "ҶДММ «АР – РОЗӢ»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Луқмони Ҳаким 2014»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Уромед»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «МТС Гиппократ»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Тибби Аср»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «МТТ Бӯстон»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": "Бӯстон"
+ },
+ {
+  "name": "ҶДММ «Рушди Муосир»",
+  "type": "private_medical",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Суғд Фарм»",
+  "type": "retail_pharmacy",
+  "network": "ҶДММ «Суғд Фарм»",
+  "branch": "1",
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Суғд Фарм»",
+  "type": "retail_pharmacy",
+  "network": "ҶДММ «Суғд Фарм»",
+  "branch": "2",
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Суғд Фарм»",
+  "type": "retail_pharmacy",
+  "network": "ҶДММ «Суғд Фарм»",
+  "branch": "3",
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Суғд Фарм»",
+  "type": "retail_pharmacy",
+  "network": "ҶДММ «Суғд Фарм»",
+  "branch": "4",
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Суғд Фарм»",
+  "type": "retail_pharmacy",
+  "network": "ҶДММ «Суғд Фарм»",
+  "branch": "5",
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Суғд Фарм»",
+  "type": "retail_pharmacy",
+  "network": "ҶДММ «Суғд Фарм»",
+  "branch": "6",
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Суғд Фарм»",
+  "type": "retail_pharmacy",
+  "network": "ҶДММ «Суғд Фарм»",
+  "branch": "7",
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Тиб барои Шумо»",
+  "type": "retail_pharmacy",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Шифо-даҳр»",
+  "type": "retail_pharmacy",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Озод Фарм»",
+  "type": "retail_pharmacy",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "С.И «Алиев Файзулло»",
+  "type": "retail_pharmacy",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Шодиёна -Б»",
+  "type": "retail_pharmacy",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Фарм Мед» №2",
+  "type": "retail_pharmacy",
+  "network": "ҶДММ «Фарм Мед»",
+  "branch": "2",
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Фарм Мед» №16",
+  "type": "retail_pharmacy",
+  "network": "ҶДММ «Фарм Мед»",
+  "branch": "16",
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Фарм Мед» №42",
+  "type": "retail_pharmacy",
+  "network": "ҶДММ «Фарм Мед»",
+  "branch": "42",
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Фарм Мед» №19",
+  "type": "retail_pharmacy",
+  "network": "ҶДММ «Фарм Мед»",
+  "branch": "19",
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Доруи Спитамен»",
+  "type": "retail_pharmacy",
+  "network": null,
+  "branch": null,
+  "district": "Спитамен"
+ },
+ {
+  "name": "С.И «Муҳамбеков Ҷ»",
+  "type": "retail_pharmacy",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "С.И «Миршамсов М»",
+  "type": "retail_pharmacy",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Садруллохон»",
+  "type": "retail_pharmacy",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶСК «Доруи Тоҷик» №22",
+  "type": "retail_pharmacy",
+  "network": "ҶСК «Доруи Тоҷик»",
+  "branch": "22",
+  "district": null
+ },
+ {
+  "name": "ҶСК «Доруи Тоҷик» №70",
+  "type": "retail_pharmacy",
+  "network": "ҶСК «Доруи Тоҷик»",
+  "branch": "70",
+  "district": null
+ },
+ {
+  "name": "ҶСП «Томирис»",
+  "type": "retail_pharmacy",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Тавҳид Мол»",
+  "type": "retail_pharmacy",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Меҳан Фарм»",
+  "type": "retail_pharmacy",
+  "network": null,
+  "branch": null,
+  "district": null
+ },
+ {
+  "name": "ҶДММ «Азия фарм»",
+  "type": "retail_pharmacy",
+  "network": null,
+  "branch": null,
+  "district": null
+ }
+]
