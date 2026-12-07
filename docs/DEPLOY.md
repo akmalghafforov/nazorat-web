@@ -31,9 +31,9 @@ Services:
 | `web` | Nginx, serves static files and passes PHP to `app` |
 | `scheduler` | Runs `php artisan schedule:work`: daily backup at 02:00 |
 
-> The Docker files were written for this release but could not be built in the development
-> environment (its network blocks the Alpine package mirror). Build them once on your server and
-> check `docker compose logs app` before going live.
+> Every pull request and push to `main` builds these images and starts the full stack on GitHub
+> Actions (`.github/workflows/docker.yml`): it logs in, opens the main pages, downloads an Excel
+> export and runs a backup. Still check `docker compose logs app` after the first start on your server.
 
 ### Updating
 
