@@ -26,12 +26,12 @@ class ReportPolicy
     /** Institution staff create their own reports; supervisors may enter a paper report on an institution's behalf. */
     public function create(User $user): bool
     {
-        return $user->isSupervisor() || ($user->institution_id !== null && $user->primaryRole()?->isInstitutionRole());
+        return $user->isSupervisor() || $user->canWriteForInstitution();
     }
 
     public function update(User $user, Report $report): bool
     {
-        return $report->isEditable() && ($this->ownInstitution($user, $report) || $user->isSupervisor());
+        return $report->isEditable() && ($user->isSupervisor() || $user->canWriteForInstitution($report->institution_id));
     }
 
     public function submit(User $user, Report $report): bool
@@ -41,13 +41,18 @@ class ReportPolicy
         }
 
         return $user->isSupervisor()
-            || ($this->ownInstitution($user, $report) && $user->hasRole(Role::InstitutionHead->value));
+            || ($user->canWriteForInstitution($report->institution_id) && $user->hasRole(Role::InstitutionHead->value));
     }
 
-    /** Inspectors accept a submitted report or return it for correction. */
+    /**
+     * Inspectors accept a submitted report or return it for correction, but never one they
+     * submitted themselves (separation of duties for paper reports entered by supervisors).
+     */
     public function review(User $user, Report $report): bool
     {
-        return $user->isSupervisor() && $report->status === ReportStatus::Submitted;
+        return $user->isSupervisor()
+            && $report->status === ReportStatus::Submitted
+            && $report->submitted_by !== $user->id;
     }
 
     /** An accepted report can be reopened by a supervisor if an error is found later. */
@@ -58,8 +63,8 @@ class ReportPolicy
 
     public function delete(User $user, Report $report): bool
     {
-        return $report->status->value === 'draft'
-            && ($this->ownInstitution($user, $report) || $user->isSuperAdmin());
+        return $report->status === ReportStatus::Draft
+            && ($user->isSuperAdmin() || $user->canWriteForInstitution($report->institution_id));
     }
 
     private function ownInstitution(User $user, Report $report): bool

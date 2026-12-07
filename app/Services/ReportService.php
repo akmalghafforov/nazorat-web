@@ -9,6 +9,7 @@ use App\Models\Institution;
 use App\Models\Report;
 use App\Models\ReportRow;
 use App\Models\User;
+use App\Support\Qty;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -23,15 +24,15 @@ class ReportService
     public function create(Institution $institution, ReportForm $form, int $year, ReportPeriod $period, User $by): Report
     {
         return DB::transaction(function () use ($institution, $form, $year, $period, $by) {
-            $report = Report::create([
+            $report = new Report($institution->only(Report::REQUISITES) + ['compiled_on' => now()->toDateString()]);
+            $report->forceFill([
                 'institution_id' => $institution->id,
                 'form' => $form,
                 'year' => $year,
                 'period_months' => $period,
                 'institution_name' => $institution->displayName(),
                 'created_by' => $by->id,
-                'compiled_on' => now()->toDateString(),
-            ] + $institution->only(Report::REQUISITES));
+            ])->save();
 
             if ($form === ReportForm::Usage) {
                 $this->carryOver($report);
@@ -118,42 +119,41 @@ class ReportService
         });
     }
 
-    /** Closing stock = opening + received − used. Uses bcmath-free integer math on thousandths. */
+    /** Closing stock = opening + received − used, in integer thousandths. */
     public static function closing(array $row): string
     {
-        $milli = fn ($v) => (int) round(((float) ($v ?? 0)) * 1000);
-        $closing = $milli($row['opening_qty'] ?? 0) + $milli($row['received_qty'] ?? 0) - $milli($row['used_qty'] ?? 0);
+        $closing = Qty::scaled($row['opening_qty'] ?? 0) + Qty::scaled($row['received_qty'] ?? 0) - Qty::scaled($row['used_qty'] ?? 0);
 
-        return number_format($closing / 1000, 3, '.', '');
+        return number_format(Qty::unscaled($closing), 3, '.', '');
     }
 
     public function submit(Report $report, User $by): void
     {
-        $report->update([
+        $report->forceFill([
             'status' => ReportStatus::Submitted,
             'submitted_by' => $by->id,
             'submitted_at' => now(),
-        ]);
+        ])->save();
     }
 
     public function accept(Report $report, User $by, ?string $comment = null): void
     {
-        $report->update([
+        $report->forceFill([
             'status' => ReportStatus::Accepted,
             'reviewed_by' => $by->id,
             'reviewed_at' => now(),
             'review_comment' => $comment,
-        ]);
+        ])->save();
     }
 
     public function returnForCorrection(Report $report, User $by, string $comment): void
     {
-        $report->update([
+        $report->forceFill([
             'status' => ReportStatus::Returned,
             'reviewed_by' => $by->id,
             'reviewed_at' => now(),
             'review_comment' => $comment,
-        ]);
+        ])->save();
     }
 
     /** Re-open an accepted report: it goes back to the institution for correction. */

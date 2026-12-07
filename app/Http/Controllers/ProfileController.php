@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Middleware\SetLocale;
+use App\Services\UserSessions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Password;
@@ -15,7 +16,7 @@ class ProfileController extends Controller
         return view('profile.edit', ['user' => $request->user()]);
     }
 
-    public function updatePassword(Request $request): RedirectResponse
+    public function updatePassword(Request $request, UserSessions $sessions): RedirectResponse
     {
         $data = $request->validate([
             'current_password' => ['required', 'current_password'],
@@ -23,6 +24,8 @@ class ProfileController extends Controller
         ]);
 
         $request->user()->update(['password' => $data['password']]);
+        $sessions->endAll($request->user(), $request->session()->getId());
+        $request->session()->regenerate();
 
         return back()->with('status', __('Password updated.'));
     }

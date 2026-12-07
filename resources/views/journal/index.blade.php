@@ -63,7 +63,7 @@
                                 @if ($op->attachment_path)<a href="{{ route('journal.attachment', $op) }}" class="text-sky-700 hover:underline">📎 {{ __('Prescription copy') }}</a>@endif
                                 @if ($op->note)<div class="italic">{{ $op->note }}</div>@endif
                                 @if ($op->cancelled_at)
-                                    <div class="mt-1 no-underline text-red-700" style="text-decoration:none">{{ __('Cancelled') }} {{ $op->cancelled_at->format('d.m.Y') }} · {{ $op->canceller?->name }}: {{ $op->cancel_reason }}</div>
+                                    <div class="mt-1 no-underline text-red-700">{{ __('Cancelled') }} {{ $op->cancelled_at->format('d.m.Y') }} · {{ $op->canceller?->name }}: {{ $op->cancel_reason }}</div>
                                 @endif
                             </td>
                             <td class="px-3 py-2 text-xs text-slate-500">{{ $op->author?->name }}<br>{{ $op->created_at->format('d.m.Y H:i') }}</td>

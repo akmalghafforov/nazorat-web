@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ReportRow extends Model
 {
     protected $fillable = [
-        'report_id', 'substance_id', 'category', 'position', 'substance_name', 'dosage_form', 'unit',
+        'substance_id', 'category', 'position', 'substance_name', 'dosage_form', 'unit',
         'opening_qty', 'received_qty', 'used_qty', 'closing_qty',
         'quantity', 'pure_amount', 'pure_unit', 'reason', 'from_country', 'to_country',
     ];
@@ -40,8 +40,6 @@ class ReportRow extends Model
     /** Key used to match the same item across periods. */
     public function matchKey(): string
     {
-        return $this->substance_id
-            ? 's:'.$this->substance_id
-            : 'n:'.mb_strtolower(trim($this->substance_name)).'|'.mb_strtolower(trim($this->dosage_form)).'|'.$this->category->value;
+        return Operation::itemKey($this->substance_id, (string) $this->substance_name, (string) $this->dosage_form, $this->category->value);
     }
 }

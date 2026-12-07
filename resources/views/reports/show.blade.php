@@ -64,7 +64,7 @@
     </div>
 
     @can('delete', $report)
-        <form method="POST" action="{{ route('reports.destroy', $report) }}" class="mt-8" onsubmit="return confirm(@js(__('Delete this draft report?')))">
+        <form method="POST" action="{{ route('reports.destroy', $report) }}" class="mt-8" data-confirm="{{ __('Delete this draft report?') }}">
             @csrf @method('DELETE')
             <x-button variant="danger">{{ __('Delete draft') }}</x-button>
         </form>

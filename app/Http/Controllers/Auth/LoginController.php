@@ -13,6 +13,9 @@ use Illuminate\View\View;
 
 class LoginController extends Controller
 {
+    /** "Remember me" keeps a user signed in for at most a week. */
+    private const REMEMBER_MINUTES = 60 * 24 * 7;
+
     public function create(): View
     {
         return view('auth.login');
@@ -25,21 +28,31 @@ class LoginController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $key = Str::transliterate(Str::lower($credentials['email']).'|'.$request->ip());
+        $email = Str::transliterate(Str::lower($credentials['email']));
+        // Per account and address: 5 failures a minute. Per account from anywhere: 10 failures in 15 minutes.
+        $limits = [$email.'|'.$request->ip() => [5, 60], 'login-account|'.$email => [10, 900]];
 
-        if (RateLimiter::tooManyAttempts($key, 5)) {
-            throw ValidationException::withMessages([
-                'email' => __('auth.throttle', ['seconds' => RateLimiter::availableIn($key)]),
-            ]);
+        foreach ($limits as $key => [$maxAttempts]) {
+            if (RateLimiter::tooManyAttempts($key, $maxAttempts)) {
+                throw ValidationException::withMessages([
+                    'email' => __('auth.throttle', ['seconds' => RateLimiter::availableIn($key)]),
+                ]);
+            }
         }
 
+        Auth::guard('web')->setRememberDuration(self::REMEMBER_MINUTES);
+
         if (! Auth::attempt($credentials + ['is_active' => true], $request->boolean('remember'))) {
-            RateLimiter::hit($key, 60);
+            foreach ($limits as $key => [, $decaySeconds]) {
+                RateLimiter::hit($key, $decaySeconds);
+            }
 
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }
 
-        RateLimiter::clear($key);
+        foreach (array_keys($limits) as $key) {
+            RateLimiter::clear($key);
+        }
         $request->session()->regenerate();
         $request->user()->forceFill(['last_login_at' => now()])->saveQuietly();
 

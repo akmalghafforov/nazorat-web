@@ -24,14 +24,19 @@ class Report extends Model
         'head_name', 'responsible_name', 'responsible_position', 'responsible_phone',
     ];
 
+    /** Header fields that report editors may change. */
+    public const EDITABLE_HEADER = [...self::REQUISITES, 'compiled_on'];
+
+    /**
+     * Ownership and workflow columns (institution_id, status, created_by, submitted_*, reviewed_*,
+     * review_comment) are deliberately not fillable: ReportService sets them with forceFill().
+     */
     protected $fillable = [
-        'institution_id', 'form', 'year', 'period_months', 'status', 'institution_name',
         'email', 'address', 'phone', 'fax', 'license_number', 'license_from', 'license_to',
         'head_name', 'responsible_name', 'responsible_position', 'responsible_phone', 'compiled_on',
-        'created_by', 'submitted_by', 'submitted_at', 'reviewed_by', 'reviewed_at', 'review_comment',
     ];
 
-    protected $attributes = ['status' => 'draft'];
+    protected $attributes = ['status' => ReportStatus::Draft->value];
 
     protected function casts(): array
     {

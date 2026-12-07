@@ -47,7 +47,8 @@
 <body>
 @unless ($pdf)
     <div class="toolbar">
-        <button onclick="window.print()">{{ __('Print') }}</button>
+        <button type="button" id="print-button">{{ __('Print') }}</button>
+        <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">document.getElementById('print-button').addEventListener('click', () => window.print());</script>
         <a href="{{ route('reports.pdf', $report) }}">{{ __('Download PDF') }}</a>
         <a href="{{ route('reports.show', $report) }}">{{ __('Back') }}</a>
         @if ($report->isEditable())<span class="draft">{{ __('Not submitted yet') }}</span>@endif

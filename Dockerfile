@@ -17,7 +17,7 @@ RUN composer install --no-dev --no-scripts --no-interaction --prefer-dist --opti
 
 # --- Runtime ---
 FROM php:8.4-fpm-alpine
-RUN apk add --no-cache su-exec postgresql-client tar icu-libs libzip libpng freetype libjpeg-turbo \
+RUN apk add --no-cache su-exec postgresql-client tar age icu-libs libzip libpng freetype libjpeg-turbo \
     && apk add --no-cache --virtual .build $PHPIZE_DEPS icu-dev libzip-dev postgresql-dev libpng-dev freetype-dev libjpeg-turbo-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" pdo_pgsql intl zip gd opcache bcmath \

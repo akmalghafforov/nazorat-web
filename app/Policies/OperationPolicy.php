@@ -5,7 +5,7 @@ namespace App\Policies;
 use App\Models\Operation;
 use App\Models\User;
 
-/** Journal entries belong to institutions: only their own staff write them; supervisors read. */
+/** Journal entries belong to institutions: only the staff of an active institution write them; supervisors read. */
 class OperationPolicy
 {
     public function view(User $user, Operation $operation): bool
@@ -15,13 +15,11 @@ class OperationPolicy
 
     public function create(User $user): bool
     {
-        return $user->institution_id !== null && (bool) $user->primaryRole()?->isInstitutionRole();
+        return $user->canWriteForInstitution();
     }
 
     public function cancel(User $user, Operation $operation): bool
     {
-        return $operation->cancelled_at === null
-            && $user->institution_id === $operation->institution_id
-            && (bool) $user->primaryRole()?->isInstitutionRole();
+        return $operation->cancelled_at === null && $user->canWriteForInstitution($operation->institution_id);
     }
 }

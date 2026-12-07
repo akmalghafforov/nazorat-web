@@ -223,5 +223,6 @@
     "mg": "мг",
     "not in the catalogue: type it below": "нет в справочнике: введите ниже",
     "received": "получено",
-    "— from catalogue —": "— из справочника —"
+    "— from catalogue —": "— из справочника —",
+    "The image could not be read or is too large.": "Не удалось прочитать изображение, или оно слишком большое."
 }

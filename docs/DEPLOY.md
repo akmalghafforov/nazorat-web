@@ -11,8 +11,10 @@ cp .env.example .env
 # Edit .env:
 #   APP_ENV=production, APP_DEBUG=false, APP_URL=https://nazorat.example.tj
 #   DB_PASSWORD=<long random password>
-#   SESSION_SECURE_COOKIE=true
-#   TRUSTED_PROXIES=<IP of your reverse proxy>
+#   SESSION_SECURE_COOKIE=true, SESSION_ENCRYPT=true
+#   TRUSTED_PROXIES=<IP of your TLS reverse proxy>
+#   BACKUP_AGE_RECIPIENT=<age public key, see Backups>
+#   DOCKER_SUBNET=<only if 172.31.250.0/24 clashes with a network on the server>
 docker compose run --rm app php artisan key:generate --show   # copy the key into APP_KEY in .env
 docker compose up -d --build
 docker compose exec app php artisan db:seed --force            # roles + 122 institutions (first install only)
@@ -20,7 +22,13 @@ docker compose exec -it app php artisan nazorat:create-admin admin@example.tj
 ```
 
 The app listens on `HTTP_PORT` (default 8080). Put your TLS reverse proxy (Nginx, Caddy, a load
-balancer) in front of it and forward `X-Forwarded-*` headers.
+balancer) in front of it and forward `X-Forwarded-For` and `X-Forwarded-Proto`.
+
+The app trusts forwarded headers only from the Compose network (`DOCKER_SUBNET`) and from
+`TRUSTED_PROXIES`. If `TRUSTED_PROXIES` is wrong, every user appears to come from the same address
+(one person's failed logins then slow down everyone's) and the app does not know it is served over
+HTTPS. After the first start, sign in and check the audit log: the login entries should show the real
+client addresses, and responses should carry a `Strict-Transport-Security` header.
 
 Services:
 
@@ -56,7 +64,20 @@ docker compose up -d --build     # migrations run automatically
 
 `php artisan nazorat:backup` writes a PostgreSQL dump (`nazorat-db-*.dump`) and an archive of uploaded
 prescription copies (`nazorat-files-*.tar.gz`) to `BACKUP_PATH` and deletes copies older than
-`BACKUP_KEEP_DAYS`. It runs every night at 02:00 through the scheduler.
+`BACKUP_KEEP_DAYS`. It runs every night at 02:00 through the scheduler. Files are readable by their owner only.
+
+**Encrypt the backups.** They contain patient codes and prescription copies. Create an
+[age](https://age-encryption.org) key pair on a computer other than the server, keep the private key
+(`key.txt`) off the server, and put the public key in `.env`:
+
+```bash
+age-keygen -o key.txt            # prints "Public key: age1..."
+# .env on the server:
+BACKUP_AGE_RECIPIENT=age1...
+```
+
+Each backup file is then written as `*.age` and the unencrypted copy is removed. Decrypt before
+restoring: `age -d -i key.txt -o nazorat-db-….dump nazorat-db-….dump.age`.
 
 **Copy the backup folder to another machine regularly.** A backup on the same server does not protect
 against losing the server.
@@ -73,9 +94,16 @@ Test a restore on a separate machine at least once before going live.
 ## Security checklist
 
 - `APP_DEBUG=false` and `APP_ENV=production` in production.
-- HTTPS only; `SESSION_SECURE_COOKIE=true`.
+- HTTPS only; `SESSION_SECURE_COOKIE=true`, `SESSION_ENCRYPT=true`; `TRUSTED_PROXIES` set as above.
+- A Content-Security-Policy is sent on every page. If a browser extension or a change breaks a page,
+  `CSP_ENFORCE=false` sends it in report-only mode while you investigate (see the browser console).
+- "Remember me" lasts at most 7 days. Changing or resetting a password, or deactivating a user, signs
+  that user out on every other device.
+- Staff of a deactivated institution can still sign in and read, but cannot record or edit anything.
+- An inspector cannot accept a report they submitted themselves.
 - There are no default accounts or passwords. Administrators create every account; passwords need
-  at least 12 characters with letters and numbers; failed logins are rate-limited.
+  at least 12 characters with letters and numbers; failed logins are rate-limited per address and
+  per account (10 failures in 15 minutes lock that account's sign-in for 15 minutes).
 - Deactivate the accounts of staff who leave (Users → edit → Active).
 - Uploaded prescriptions are stored outside the public web root and served only to authorised users.
 - Every change to institutions, users, reports and journal entries is recorded in the audit log.

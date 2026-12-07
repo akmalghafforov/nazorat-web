@@ -8,6 +8,7 @@ use App\Models\Report;
 use App\Models\Substance;
 use App\Services\ReportService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
@@ -28,10 +29,7 @@ class ReportEditor extends Component
 
     public bool $dirty = false;
 
-    private const HEADER_FIELDS = [
-        'email', 'address', 'phone', 'fax', 'license_number', 'license_from', 'license_to',
-        'head_name', 'responsible_name', 'responsible_position', 'responsible_phone', 'compiled_on',
-    ];
+    private const HEADER_FIELDS = Report::EDITABLE_HEADER;
 
     private const ROW_FIELDS = [
         'substance_id', 'category', 'substance_name', 'dosage_form', 'unit',
@@ -69,9 +67,9 @@ class ReportEditor extends Component
         $this->dirty = true;
 
         // Picking a catalogue item fills in its name, dosage form and units.
-        if (preg_match('/^rows\.(\d+)\.substance_id$/', $name, $m)) {
+        if (preg_match('/^rows\.(\d+)\.substance_id$/', $name, $m) && isset($this->rows[(int) $m[1]])) {
             $i = (int) $m[1];
-            $substance = Substance::find($this->rows[$i]['substance_id'] ?: null);
+            $substance = is_numeric($this->rows[$i]['substance_id'] ?? null) ? Substance::find($this->rows[$i]['substance_id']) : null;
             if ($substance) {
                 $this->rows[$i]['substance_name'] = trim($substance->name.' '.($substance->strength ?? ''));
                 $this->rows[$i]['dosage_form'] = $substance->dosage_form;
@@ -84,10 +82,10 @@ class ReportEditor extends Component
         }
 
         // Pure substance is filled from the catalogue when the quantity changes and it is still empty.
-        if (preg_match('/^rows\.(\d+)\.quantity$/', $name, $m)) {
+        if (preg_match('/^rows\.(\d+)\.quantity$/', $name, $m) && isset($this->rows[(int) $m[1]])) {
             $i = (int) $m[1];
-            $substance = Substance::find($this->rows[$i]['substance_id'] ?? null);
-            if ($substance?->pure_per_unit !== null && is_numeric($this->rows[$i]['quantity'])) {
+            $substance = is_numeric($this->rows[$i]['substance_id'] ?? null) ? Substance::find($this->rows[$i]['substance_id']) : null;
+            if ($substance?->pure_per_unit !== null && is_numeric($this->rows[$i]['quantity'] ?? null)) {
                 $this->rows[$i]['pure_amount'] = rtrim(rtrim(number_format((float) $this->rows[$i]['quantity'] * (float) $substance->pure_per_unit, 6, '.', ''), '0'), '.');
                 $this->rows[$i]['pure_unit'] = $substance->pure_unit;
             }
@@ -148,6 +146,10 @@ class ReportEditor extends Component
 
     private function persist(Report $report, ReportService $service): void
     {
+        // Only the known header keys are ever written: the browser can add any key to a public array.
+        $this->header = Arr::only($this->header, self::HEADER_FIELDS);
+        $this->rows = array_values(array_map(fn ($row) => is_array($row) ? Arr::only($row, self::ROW_FIELDS) : [], $this->rows));
+
         $this->validate($this->rules($report->form), attributes: $this->attributeNames());
 
         if ($report->form === ReportForm::Usage) {
@@ -162,20 +164,14 @@ class ReportEditor extends Component
             }
         }
 
-        $report->update(array_map(fn ($v) => $v === '' ? null : $v, $this->header));
+        $report->update(array_map(fn ($v) => $v === '' ? null : $v, Arr::only($this->header, self::HEADER_FIELDS)));
 
         $form = $report->form;
         $rows = array_map(function (array $row) use ($form) {
-            $row = array_map(fn ($v) => $v === '' ? null : $v, array_intersect_key($row, array_flip(self::ROW_FIELDS)));
-            $keep = match ($form) {
-                ReportForm::Usage => ['opening_qty', 'received_qty', 'used_qty'],
-                ReportForm::Destruction => ['quantity', 'pure_amount', 'pure_unit', 'reason'],
-                ReportForm::Trade => ['quantity', 'pure_amount', 'pure_unit', 'from_country', 'to_country'],
-            };
-            foreach (['opening_qty', 'received_qty', 'used_qty', 'quantity', 'pure_amount', 'pure_unit', 'reason', 'from_country', 'to_country'] as $f) {
-                if (! in_array($f, $keep, true)) {
-                    $row[$f] = null;
-                }
+            $row = array_map(fn ($v) => $v === '' ? null : $v, Arr::only($row, self::ROW_FIELDS));
+            // Clear the columns this form does not use.
+            foreach (array_diff(ReportForm::ALL_VALUE_FIELDS, $form->valueFields()) as $field) {
+                $row[$field] = null;
             }
 
             return $row;
@@ -196,44 +192,24 @@ class ReportEditor extends Component
             'header.phone' => ['nullable', 'string', 'max:64'],
             'header.fax' => ['nullable', 'string', 'max:64'],
             'header.license_number' => ['nullable', 'string', 'max:128'],
-            'header.license_from' => ['nullable', 'date'],
-            'header.license_to' => ['nullable', 'date', 'after_or_equal:header.license_from'],
+            'header.license_from' => ['nullable', 'date', 'after_or_equal:1990-01-01', 'before_or_equal:2100-12-31'],
+            'header.license_to' => ['nullable', 'date', 'after_or_equal:header.license_from', 'before_or_equal:2100-12-31'],
             'header.head_name' => ['nullable', 'string', 'max:255'],
             'header.responsible_name' => ['nullable', 'string', 'max:255'],
             'header.responsible_position' => ['nullable', 'string', 'max:255'],
             'header.responsible_phone' => ['nullable', 'string', 'max:64'],
-            'header.compiled_on' => ['nullable', 'date'],
+            'header.compiled_on' => ['nullable', 'date', 'after_or_equal:2020-01-01', 'before_or_equal:2100-12-31'],
 
             'rows' => ['array', 'max:500'],
-            'rows.*.substance_id' => ['nullable', 'exists:substances,id'],
+            'rows.*' => ['array'],
+            'rows.*.substance_id' => ['nullable', 'integer', 'exists:substances,id'],
             'rows.*.category' => ['required', Rule::enum(SubstanceCategory::class)],
             'rows.*.substance_name' => ['required', 'string', 'max:255'],
             'rows.*.dosage_form' => ['required', 'string', 'max:255'],
             'rows.*.unit' => ['nullable', 'string', 'max:32'],
         ];
 
-        $qty = ['required', 'numeric', 'min:0', 'max:9999999999'];
-
-        return $rules + match ($form) {
-            ReportForm::Usage => [
-                'rows.*.opening_qty' => $qty,
-                'rows.*.received_qty' => $qty,
-                'rows.*.used_qty' => $qty,
-            ],
-            ReportForm::Destruction => [
-                'rows.*.quantity' => ['required', 'numeric', 'gt:0', 'max:9999999999'],
-                'rows.*.pure_amount' => ['nullable', 'numeric', 'min:0'],
-                'rows.*.pure_unit' => ['nullable', 'required_with:rows.*.pure_amount', 'string', 'max:16'],
-                'rows.*.reason' => ['required', 'string', 'max:500'],
-            ],
-            ReportForm::Trade => [
-                'rows.*.quantity' => ['required', 'numeric', 'gt:0', 'max:9999999999'],
-                'rows.*.pure_amount' => ['nullable', 'numeric', 'min:0'],
-                'rows.*.pure_unit' => ['nullable', 'required_with:rows.*.pure_amount', 'string', 'max:16'],
-                'rows.*.from_country' => ['required', 'string', 'max:128'],
-                'rows.*.to_country' => ['required', 'string', 'max:128'],
-            ],
-        };
+        return $rules + $form->rowRules();
     }
 
     private function attributeNames(): array

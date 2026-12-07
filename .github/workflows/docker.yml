@@ -69,6 +69,7 @@ jobs:
 
           # Login page, in Tajik, with security headers and built CSS.
           curl -sfI "$base/login" | grep -qi '^x-frame-options: DENY' && echo "ok  security headers"
+          curl -sfI "$base/login" | grep -qi "^content-security-policy: .*frame-ancestors 'none'" && echo "ok  content security policy"
           check /login 'Назорат'
           css=$(curl -sf "$base/login" | grep -o '/build/assets/app-[^"]*\.css' | head -1)
           curl -sf -o /dev/null "$base$css" && echo "ok  $css"

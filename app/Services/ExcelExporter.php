@@ -7,6 +7,7 @@ use App\Enums\SubstanceCategory;
 use App\Models\Report;
 use Illuminate\Support\Collection;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
@@ -48,9 +49,9 @@ class ExcelExporter
         $this->writeGrouped($sheet, $title, $meta, $headers, $groups);
 
         $footer = $sheet->getHighestRow() + 2;
-        $sheet->setCellValue("A{$footer}", 'Роҳбари муассиса: '.$report->head_name);
-        $sheet->setCellValue('A'.($footer + 1), 'Шахси масъул оид ба ҳисобот: '.trim($report->responsible_position.' '.$report->responsible_name).($report->responsible_phone ? ', тел. '.$report->responsible_phone : ''));
-        $sheet->setCellValue('A'.($footer + 2), 'Санаи тартибдиҳӣ: '.$report->compiled_on?->format('d.m.Y'));
+        $this->put($sheet, "A{$footer}", 'Роҳбари муассиса: '.$report->head_name);
+        $this->put($sheet, 'A'.($footer + 1), 'Шахси масъул оид ба ҳисобот: '.trim($report->responsible_position.' '.$report->responsible_name).($report->responsible_phone ? ', тел. '.$report->responsible_phone : ''));
+        $this->put($sheet, 'A'.($footer + 2), 'Санаи тартибдиҳӣ: '.$report->compiled_on?->format('d.m.Y'));
 
         return $this->download($book, sprintf('nazorat-%s-%d-%dm-%d.xlsx', $report->form->value, $report->year, $report->period_months->value, $report->institution_id));
     }
@@ -123,7 +124,7 @@ class ExcelExporter
         $cols = count($headers[0]);
         $last = Coordinate::stringFromColumnIndex($cols);
 
-        $sheet->setCellValue('A1', $title);
+        $this->put($sheet, 'A1', $title);
         $sheet->mergeCells("A1:{$last}1");
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(12);
         $sheet->getStyle('A1')->getAlignment()->setWrapText(true)->setHorizontal(Alignment::HORIZONTAL_CENTER);
@@ -131,8 +132,8 @@ class ExcelExporter
 
         $r = 3;
         foreach ($meta as [$label, $value]) {
-            $sheet->setCellValue("A{$r}", $label);
-            $sheet->setCellValue("C{$r}", (string) $value);
+            $this->put($sheet, "A{$r}", $label);
+            $this->put($sheet, "C{$r}", (string) $value);
             $sheet->getStyle("A{$r}")->getFont()->setBold(true);
             $r++;
         }
@@ -141,7 +142,7 @@ class ExcelExporter
         $headerStart = $r;
         foreach ($headers as $headerRow) {
             foreach ($headerRow as $c => $text) {
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex($c + 1).$r, $text);
+                $this->put($sheet, Coordinate::stringFromColumnIndex($c + 1).$r, $text);
             }
             $r++;
         }
@@ -164,14 +165,16 @@ class ExcelExporter
 
         foreach ($groups as $category => $rows) {
             if ($category !== '') {
-                $sheet->setCellValue("A{$r}", SubstanceCategory::from($category)->formHeading());
+                $this->put($sheet, "A{$r}", SubstanceCategory::from($category)->formHeading());
                 $sheet->mergeCells("A{$r}:{$last}{$r}");
                 $sheet->getStyle("A{$r}")->getFont()->setBold(true);
                 $sheet->getStyle("A{$r}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
                 $r++;
             }
             foreach ($rows as $row) {
-                $sheet->fromArray([$row], null, "A{$r}", true);
+                foreach (array_values($row) as $c => $value) {
+                    $this->put($sheet, Coordinate::stringFromColumnIndex($c + 1).$r, $value);
+                }
                 $r++;
             }
         }
@@ -186,6 +189,23 @@ class ExcelExporter
         $sheet->freezePane('A'.($headerEnd + 1));
     }
 
+    /**
+     * Write a cell with an explicit type. Text typed by institutions is never interpreted as a
+     * formula (a name such as "=HYPERLINK(...)" stays plain text).
+     */
+    private function put(Worksheet $sheet, string $cell, mixed $value): void
+    {
+        if ($value === null || $value === '') {
+            return;
+        }
+        if (is_int($value) || is_float($value)) {
+            $sheet->setCellValueExplicit($cell, $value, DataType::TYPE_NUMERIC);
+
+            return;
+        }
+        $sheet->setCellValueExplicit($cell, (string) $value, DataType::TYPE_STRING);
+    }
+
     private function n(mixed $value): float|string
     {
         return $value === null ? '' : (float) $value;
@@ -195,6 +215,9 @@ class ExcelExporter
     {
         return response()->streamDownload(function () use ($book) {
             (new Xlsx($book))->save('php://output');
-        }, $filename, ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+        }, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Cache-Control' => 'no-store, private',
+        ]);
     }
 }

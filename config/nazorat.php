@@ -10,5 +10,10 @@ return [
     'backup' => [
         'path' => env('BACKUP_PATH', storage_path('backups')),
         'keep_days' => (int) env('BACKUP_KEEP_DAYS', 30),
+        // age public key (age1...). When set, backup files are encrypted and the plain files removed.
+        'age_recipient' => env('BACKUP_AGE_RECIPIENT'),
     ],
+
+    // Enforce the Content-Security-Policy (false: send it as report-only while testing).
+    'csp_enforce' => (bool) env('CSP_ENFORCE', true),
 ];

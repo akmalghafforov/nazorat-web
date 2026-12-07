@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\InstitutionType;
+use App\Support\Like;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -71,7 +72,7 @@ class Institution extends Model
         }
 
         return $query->where(function (Builder $q) use ($term) {
-            $like = '%'.$term.'%';
+            $like = Like::contains($term);
             $q->where('name', 'ilike', $like)
                 ->orWhere('network', 'ilike', $like)
                 ->orWhere('license_number', 'ilike', $like)
