@@ -1,11 +1,6 @@
 @if ($institutions->isNotEmpty())
     <form method="GET" class="mb-4 flex flex-wrap gap-3">
-        <select name="institution" class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm md:w-[32rem]" data-autosubmit>
-            <option value="">{{ __('Choose an institution') }}</option>
-            @foreach ($institutions as $i)
-                <option value="{{ $i->id }}" @selected($institution?->id === $i->id)>{{ $i->displayName() }}</option>
-            @endforeach
-        </select>
+        <x-search-select name="institution" class="w-full md:w-[32rem]" :options="$institutions->mapWithKeys(fn ($i) => [$i->id => $i->displayName()])" :value="$institution?->id" :placeholder="__('Choose an institution')" data-autosubmit />
         <noscript><x-button>{{ __('Filter') }}</x-button></noscript>
     </form>
 @endif

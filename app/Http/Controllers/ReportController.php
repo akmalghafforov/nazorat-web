@@ -57,13 +57,14 @@ class ReportController extends Controller
     public function create(Request $request): View
     {
         $this->authorize('create', Report::class);
+        [$currentYear, $currentPeriod] = ReportPeriod::current();
 
         return view('reports.create', [
             'years' => $this->years(),
             'institutions' => $request->user()->isSupervisor()
                 ? Institution::where('is_active', true)->orderBy('name')->get()
                 : collect(),
-            'defaultPeriod' => $this->currentPeriod(),
+            'defaultPeriod' => [$currentYear, $currentPeriod->value],
         ]);
     }
 
@@ -156,18 +157,5 @@ class ReportController extends Controller
         $years = range(now()->year + 1, 2024);
 
         return array_combine($years, $years);
-    }
-
-    /** The period most likely being reported now (the last finished one). */
-    private function currentPeriod(): array
-    {
-        $month = now()->month;
-
-        return match (true) {
-            $month <= 3 => [now()->year - 1, ReportPeriod::Year->value],
-            $month <= 6 => [now()->year, ReportPeriod::Q1->value],
-            $month <= 9 => [now()->year, ReportPeriod::H1->value],
-            default => [now()->year, ReportPeriod::M9->value],
-        };
     }
 }

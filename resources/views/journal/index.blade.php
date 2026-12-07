@@ -11,21 +11,34 @@
 
     @include('journal._institution-picker')
 
+    @if ($errors->any())
+        <div role="alert" data-error-summary class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800">
+            @foreach ($errors->all() as $message)<div>{{ $message }}</div>@endforeach
+        </div>
+    @endif
+
     @if ($institution)
-        <form method="GET" class="mb-4 flex flex-wrap items-center gap-3">
+        <form method="GET" class="mb-2 flex flex-wrap items-center gap-3">
             @if (auth()->user()->isSupervisor())<input type="hidden" name="institution" value="{{ $institution->id }}">@endif
-            <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('Item, prescription, patient code, organisation') }}" class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm md:w-80">
-            <select name="type" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm">
+            <input type="search" name="q" aria-label="{{ __('Search') }}" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('Item, prescription, patient code, organisation') }}" class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm md:w-80">
+            <select name="type" aria-label="{{ __('Operation') }}" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm">
                 <option value="">{{ __('All operations') }}</option>
                 @foreach (App\Enums\OperationType::options() as $k => $label)<option value="{{ $k }}" @selected(($filters['type'] ?? '') === $k)>{{ $label }}</option>@endforeach
             </select>
-            <input type="date" name="from" value="{{ $filters['from'] ?? '' }}" class="rounded-md border border-slate-300 px-3 py-2 text-sm">
-            <input type="date" name="to" value="{{ $filters['to'] ?? '' }}" class="rounded-md border border-slate-300 px-3 py-2 text-sm">
+            <input type="date" name="from" aria-label="{{ __('From date') }}" title="{{ __('From date') }}" value="{{ $filters['from'] ?? '' }}" class="rounded-md border border-slate-300 px-3 py-2 text-sm">
+            <input type="date" name="to" aria-label="{{ __('To date') }}" title="{{ __('To date') }}" value="{{ $filters['to'] ?? '' }}" class="rounded-md border border-slate-300 px-3 py-2 text-sm">
             <div class="flex items-center gap-3">
                 <label class="inline-flex items-center gap-1 text-xs text-slate-600"><input type="checkbox" name="cancelled" value="1" @checked($filters['cancelled'] ?? false) class="rounded border-slate-300"> {{ __('Show cancelled') }}</label>
                 <x-button variant="secondary">{{ __('Filter') }}</x-button>
             </div>
         </form>
+        @php($filtered = array_filter(\Illuminate\Support\Arr::except($filters, ['institution'])))
+        <div class="mb-4 flex items-center gap-3 text-xs text-slate-500">
+            <span>{{ __('Found: :count', ['count' => $operations->total()]) }}</span>
+            @if ($filtered)
+                <a href="{{ route('journal.index', array_filter(['institution' => auth()->user()->isSupervisor() ? $institution->id : null])) }}" class="text-sm text-sky-700 hover:underline">{{ __('Reset filters') }}</a>
+            @endif
+        </div>
 
         <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm">
             <table class="min-w-full divide-y divide-slate-200 text-sm">
@@ -71,9 +84,9 @@
                                 @can('cancel', $op)
                                     <details class="text-xs">
                                         <summary class="cursor-pointer text-slate-500 hover:text-red-600">{{ __('Cancel') }}</summary>
-                                        <form method="POST" action="{{ route('journal.cancel', $op) }}" class="mt-2 w-56 space-y-2">
+                                        <form method="POST" action="{{ route('journal.cancel', $op) }}" class="mt-2 w-56 space-y-2" data-submit-once>
                                             @csrf
-                                            <input name="cancel_reason" required placeholder="{{ __('Reason for cancelling') }}" class="w-full rounded border border-slate-300 px-2 py-1">
+                                            <input name="cancel_reason" required maxlength="500" aria-label="{{ __('Reason for cancelling') }}" placeholder="{{ __('Reason for cancelling') }}" class="w-full rounded border border-slate-300 px-2 py-1">
                                             <button class="rounded bg-red-600 px-2 py-1 text-white">{{ __('Cancel entry') }}</button>
                                         </form>
                                     </details>
@@ -81,12 +94,20 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">{{ __('No operations yet.') }}</td></tr>
+                        <tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">
+                            @if ($filtered)
+                                {{ __('No operations match these filters.') }}
+                            @else
+                                <p>{{ __('No operations yet.') }}</p>
+                                @can('create', App\Models\Operation::class)
+                                    <x-button class="mt-3" :href="route('journal.create')">+ {{ __('Operation') }}</x-button>
+                                @endcan
+                            @endif
+                        </td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
         <div class="mt-4">{{ $operations->links() }}</div>
-        @error('quantity')<p class="mt-3 text-sm text-red-600">{{ $message }}</p>@enderror
     @endif
 </x-layouts.app>

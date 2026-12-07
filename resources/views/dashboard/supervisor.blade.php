@@ -8,10 +8,10 @@
     @endif
 
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <x-card>
+        <a href="{{ route('institutions.index') }}" class="block rounded-lg border border-slate-200 bg-white p-5 shadow-sm hover:border-sky-300 hover:bg-sky-50/40">
             <div class="text-sm text-slate-500">{{ __('Active institutions') }}</div>
             <div class="mt-1 text-3xl font-semibold">{{ $total }}</div>
-        </x-card>
+        </a>
         @foreach ($byType as $label => $count)
             @continue($count === 0)
             <x-card>
@@ -23,18 +23,22 @@
             <div class="text-sm text-slate-500">{{ __('Substances in catalogue') }}</div>
             <div class="mt-1 text-3xl font-semibold">{{ $substances }}</div>
         </x-card>
-        <x-card>
+        <a href="{{ route('institutions.index', ['no_licence' => 1]) }}" class="block rounded-lg border border-slate-200 bg-white p-5 shadow-sm hover:border-sky-300 hover:bg-sky-50/40">
             <div class="text-sm text-slate-500">{{ __('Institutions without licence data') }}</div>
             <div class="mt-1 text-3xl font-semibold {{ $missingLicense ? 'text-amber-600' : '' }}">{{ $missingLicense }}</div>
-        </x-card>
+            <div class="mt-1 text-xs text-sky-700">{{ __('Show list') }} →</div>
+        </a>
     </div>
 
     <x-card class="mt-6">
-        <h2 class="mb-3 font-semibold">{{ __('Recently submitted reports') }}</h2>
+        <div class="mb-3 flex items-center justify-between gap-3">
+            <h2 class="font-semibold">{{ __('Recently submitted reports') }}</h2>
+            <a href="{{ route('tracker') }}" class="text-sm text-sky-700 hover:underline">{{ __('Submission tracker') }} →</a>
+        </div>
         @forelse ($recentReports as $report)
-            <div class="flex justify-between gap-4 border-t border-slate-100 py-2 text-sm first:border-0">
+            <div class="flex flex-col justify-between gap-x-4 border-t border-slate-100 py-2 text-sm first:border-0 sm:flex-row">
                 <a href="{{ route('reports.show', $report) }}" class="text-sky-700 hover:underline">{{ $report->institution_name }}</a>
-                <span class="text-slate-600">{{ $report->title() }} · {{ $report->submitted_at->format('d.m.Y') }}</span>
+                <span class="shrink-0 text-slate-600">{{ $report->title() }} · {{ $report->submitted_at->format('d.m.Y') }}</span>
             </div>
         @empty
             <p class="text-sm text-slate-500">{{ __('None.') }}</p>

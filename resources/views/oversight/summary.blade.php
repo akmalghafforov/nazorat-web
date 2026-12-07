@@ -12,10 +12,14 @@
     <div class="mb-4 flex flex-wrap items-center gap-2 text-sm">
         @foreach (ReportForm::cases() as $f)
             <a href="{{ request()->fullUrlWithQuery(['form' => $f->value]) }}"
+               @if ($f === $form) aria-current="true" @endif
                @class(['rounded-full px-3 py-1', 'bg-slate-900 text-white' => $f === $form, 'bg-white text-slate-700 ring-1 ring-slate-200' => $f !== $form])>{{ $f->label() }}</a>
         @endforeach
-        <a href="{{ request()->fullUrlWithQuery(['include_submitted' => $includeSubmitted ? 0 : 1]) }}" class="ml-4 inline-flex items-center gap-2 text-slate-700">
-            <input type="checkbox" @checked($includeSubmitted) class="pointer-events-none rounded border-slate-300">
+        <a href="{{ request()->fullUrlWithQuery(['include_submitted' => $includeSubmitted ? 0 : 1]) }}" role="switch" aria-checked="{{ $includeSubmitted ? 'true' : 'false' }}"
+           class="inline-flex items-center gap-2 text-slate-700 sm:ml-4">
+            <span @class(['relative inline-flex h-5 w-9 shrink-0 rounded-full transition', 'bg-sky-700' => $includeSubmitted, 'bg-slate-300' => ! $includeSubmitted])>
+                <span @class(['absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition', 'left-4' => $includeSubmitted, 'left-0.5' => ! $includeSubmitted])></span>
+            </span>
             {{ __('Include submitted reports not yet accepted') }}
         </a>
     </div>

@@ -128,4 +128,27 @@ class OversightTest extends NazoratTestCase
         $response->assertOk();
         $this->assertStringStartsWith('PK', $response->streamedContent());
     }
+
+    public function test_current_period_is_the_last_one_that_has_ended(): void
+    {
+        $this->assertSame([2025, ReportPeriod::Year], ReportPeriod::current(new \DateTimeImmutable('2026-02-10')));
+        $this->assertSame([2026, ReportPeriod::Q1], ReportPeriod::current(new \DateTimeImmutable('2026-05-01')));
+        $this->assertSame([2026, ReportPeriod::H1], ReportPeriod::current(new \DateTimeImmutable('2026-09-30')));
+        $this->assertSame([2026, ReportPeriod::M9], ReportPeriod::current(new \DateTimeImmutable('2026-12-07')));
+    }
+
+    public function test_tracker_opens_on_the_current_period_and_keeps_an_explicit_choice(): void
+    {
+        $this->travelTo(new \DateTimeImmutable('2026-12-07 10:00'));
+        $institution = $this->institution();
+        $service = app(ReportService::class);
+        $head = $this->userWithRole(Role::InstitutionHead, $institution);
+        $report = $service->create($institution, ReportForm::Usage, 2026, ReportPeriod::M9, $head);
+        $inspector = $this->userWithRole(Role::Inspector);
+
+        $this->actingAs($inspector)->get('/tracker')->assertOk()
+            ->assertSee(route('reports.show', $report), false);
+        $this->actingAs($inspector)->get('/tracker?period=12')->assertOk()
+            ->assertDontSee(route('reports.show', $report), false);
+    }
 }

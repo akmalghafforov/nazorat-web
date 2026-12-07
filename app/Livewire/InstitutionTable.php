@@ -26,6 +26,9 @@ class InstitutionTable extends Component
     #[Url]
     public bool $inactive = false;
 
+    #[Url(as: 'no_licence')]
+    public bool $withoutLicence = false;
+
     public function mount(): void
     {
         $this->authorize('viewAny', Institution::class);
@@ -33,6 +36,12 @@ class InstitutionTable extends Component
 
     public function updated(): void
     {
+        $this->resetPage();
+    }
+
+    public function resetFilters(): void
+    {
+        $this->reset('search', 'type', 'district', 'inactive', 'withoutLicence');
         $this->resetPage();
     }
 
@@ -48,6 +57,7 @@ class InstitutionTable extends Component
             ->when($this->district === 'none', fn ($q) => $q->whereNull('district_id'))
             ->when($this->district && $this->district !== 'none', fn ($q) => $q->where('district_id', $this->district))
             ->when(! $this->inactive, fn ($q) => $q->where('is_active', true))
+            ->when($this->withoutLicence, fn ($q) => $q->whereNull('license_number'))
             ->orderBy('type')->orderBy('name')->orderBy('branch_no')
             ->paginate(25);
 

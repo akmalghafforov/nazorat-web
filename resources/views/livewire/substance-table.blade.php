@@ -1,8 +1,8 @@
 <div>
     <div class="mb-4 grid gap-3 md:grid-cols-3">
-        <input type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('Search by name or INN') }}"
+        <input type="search" aria-label="{{ __('Search by name or INN') }}" wire:model.live.debounce.300ms="search" placeholder="{{ __('Search by name or INN') }}"
                class="rounded-md border border-slate-300 px-3 py-2 text-sm md:col-span-2">
-        <select wire:model.live="category" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm">
+        <select wire:model.live="category" aria-label="{{ __('Group') }}" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm">
             <option value="">{{ __('All groups') }}</option>
             @foreach ($categories as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach
         </select>
@@ -38,7 +38,16 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">{{ __('The catalogue is empty. Add the substances from the official national lists.') }}</td></tr>
+                    <tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">
+                        @if ($search !== '' || $category !== '')
+                            {{ __('Nothing found.') }}
+                        @else
+                            <p>{{ __('The catalogue is empty. Add the substances from the official national lists.') }}</p>
+                            @can('create', App\Models\Substance::class)
+                                <x-button class="mt-3" :href="route('substances.create')">+ {{ __('Add substance') }}</x-button>
+                            @endcan
+                        @endif
+                    </td></tr>
                 @endforelse
             </tbody>
         </table>
