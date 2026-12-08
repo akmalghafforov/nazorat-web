@@ -1,0 +1,15 @@
+# Overlay for a host where a shared Traefik (on the external "traefik-net" network) terminates TLS.
+# Select it in .env:  COMPOSE_FILE=docker-compose.yml:docker-compose.traefik.yml
+# The proxy routes the domain to http://nazorat-web:80.
+name: nazorat-web
+
+services:
+  web:
+    container_name: nazorat-web
+    ports: !reset []   # reachable only through the proxy
+    networks: [default, traefik-net]
+
+networks:
+  traefik-net:
+    external: true
+    name: traefik-net

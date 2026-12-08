@@ -29,6 +29,10 @@ services:
       - storage:/var/www/html/storage/app
       - backups:/var/backups/nazorat
       - public:/srv/public
+    networks:
+      default:
+        # Unique name for nginx: "app" may be ambiguous when web also joins a shared proxy network.
+        aliases: [nazorat-app]
     depends_on:
       db:
         condition: service_healthy

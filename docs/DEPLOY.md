@@ -43,6 +43,23 @@ Services:
 > Actions (`.github/workflows/docker.yml`): it logs in, opens the main pages, downloads an Excel
 > export and runs a backup. Still check `docker compose logs app` after the first start on your server.
 
+### Behind a shared Traefik proxy
+
+On a host where a shared Traefik owns ports 80/443 and reaches apps on the external `traefik-net`
+network (for example `nazorat.oapteka.app`), add the overlay in `.env` instead of publishing `HTTP_PORT`:
+
+```dotenv
+COMPOSE_FILE=docker-compose.yml:docker-compose.traefik.yml
+TRUSTED_PROXIES=<traefik-net subnet>,<Cloudflare ranges if Cloudflare proxies the domain>
+```
+
+The overlay names the Nginx container `nazorat-web`, joins it to `traefik-net` and publishes no
+ports. Route the domain to `http://nazorat-web:80` in the proxy's configuration. Nginx reaches PHP-FPM
+through the project-only alias `nazorat-app`, because other projects on `traefik-net` also use the
+name `app`. Laravel reads `X-Forwarded-For` from the right, so trust every hop between the client and
+Nginx: the proxy's network and, behind Cloudflare, Cloudflare's ranges (https://www.cloudflare.com/ips/).
+The proxy itself must trust Cloudflare as well, or it replaces the client address.
+
 ### Updating
 
 ```bash
